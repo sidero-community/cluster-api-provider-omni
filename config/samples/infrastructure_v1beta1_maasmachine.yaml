@@ -1,0 +1,5 @@
+apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
+kind: MaasMachine
+metadata:
+  name: omnimachine-sample
+spec: # TODO(user): Add fields here

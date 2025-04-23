@@ -1,0 +1,7 @@
+{
+  "name": "infrastructure-omni",
+  "config": {
+    "componentsFile": "infrastructure-components.yaml",
+    "nextVersion": "v0.6.1"
+  }
+}
