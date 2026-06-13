@@ -17,11 +17,12 @@ package v1beta1
 
 import (
 	"context"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"testing"
+
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func TestMaasMachineTemplate_ValidateUpdate(t *testing.T) {
+func TestOmniMachineTemplate_ValidateUpdate(t *testing.T) {
 	cpuBefore := 10
 	cpuAfter := 11
 	memoryBefore := 100
@@ -29,16 +30,16 @@ func TestMaasMachineTemplate_ValidateUpdate(t *testing.T) {
 
 	tests := []struct {
 		name               string
-		oldMachineTemplate *MaasMachineTemplate
-		newMachineTemplate *MaasMachineTemplate
+		oldMachineTemplate *OmniMachineTemplate
+		newMachineTemplate *OmniMachineTemplate
 		wantErr            bool
 	}{
 		{
 			name: "change in min memory, cpu or image should not be allowed",
-			oldMachineTemplate: &MaasMachineTemplate{
-				Spec: MaasMachineTemplateSpec{
-					Template: MaasMachineTemplateResource{
-						Spec: MaasMachineSpec{
+			oldMachineTemplate: &OmniMachineTemplate{
+				Spec: OmniMachineTemplateSpec{
+					Template: OmniMachineTemplateResource{
+						Spec: OmniMachineSpec{
 							MinCPU:        &cpuBefore,
 							MinMemoryInMB: &memoryBefore,
 							Image:         "ubuntu1804-k8s-1.19",
@@ -46,10 +47,10 @@ func TestMaasMachineTemplate_ValidateUpdate(t *testing.T) {
 					},
 				},
 			},
-			newMachineTemplate: &MaasMachineTemplate{
-				Spec: MaasMachineTemplateSpec{
-					Template: MaasMachineTemplateResource{
-						Spec: MaasMachineSpec{
+			newMachineTemplate: &OmniMachineTemplate{
+				Spec: OmniMachineTemplateSpec{
+					Template: OmniMachineTemplateResource{
+						Spec: OmniMachineSpec{
 							MinCPU:        &cpuBefore,
 							MinMemoryInMB: &memoryAfter,
 							Image:         "ubuntu1804-k8s-1.19",
@@ -61,10 +62,10 @@ func TestMaasMachineTemplate_ValidateUpdate(t *testing.T) {
 		},
 		{
 			name: "change in min memory, cpu or image should not be allowed",
-			oldMachineTemplate: &MaasMachineTemplate{
-				Spec: MaasMachineTemplateSpec{
-					Template: MaasMachineTemplateResource{
-						Spec: MaasMachineSpec{
+			oldMachineTemplate: &OmniMachineTemplate{
+				Spec: OmniMachineTemplateSpec{
+					Template: OmniMachineTemplateResource{
+						Spec: OmniMachineSpec{
 							MinCPU:        &cpuBefore,
 							MinMemoryInMB: &memoryBefore,
 							Image:         "ubuntu1804-k8s-1.19",
@@ -72,10 +73,10 @@ func TestMaasMachineTemplate_ValidateUpdate(t *testing.T) {
 					},
 				},
 			},
-			newMachineTemplate: &MaasMachineTemplate{
-				Spec: MaasMachineTemplateSpec{
-					Template: MaasMachineTemplateResource{
-						Spec: MaasMachineSpec{
+			newMachineTemplate: &OmniMachineTemplate{
+				Spec: OmniMachineTemplateSpec{
+					Template: OmniMachineTemplateResource{
+						Spec: OmniMachineSpec{
 							MinCPU:        &cpuAfter,
 							MinMemoryInMB: &memoryAfter,
 							Image:         "ubuntu1804-k8s-1.19",
@@ -87,10 +88,10 @@ func TestMaasMachineTemplate_ValidateUpdate(t *testing.T) {
 		},
 		{
 			name: "change in min memory, cpu or image should not be allowed",
-			oldMachineTemplate: &MaasMachineTemplate{
-				Spec: MaasMachineTemplateSpec{
-					Template: MaasMachineTemplateResource{
-						Spec: MaasMachineSpec{
+			oldMachineTemplate: &OmniMachineTemplate{
+				Spec: OmniMachineTemplateSpec{
+					Template: OmniMachineTemplateResource{
+						Spec: OmniMachineSpec{
 							MinCPU:        &cpuBefore,
 							MinMemoryInMB: &memoryBefore,
 							Image:         "ubuntu1804-k8s-1.19",
@@ -98,10 +99,10 @@ func TestMaasMachineTemplate_ValidateUpdate(t *testing.T) {
 					},
 				},
 			},
-			newMachineTemplate: &MaasMachineTemplate{
-				Spec: MaasMachineTemplateSpec{
-					Template: MaasMachineTemplateResource{
-						Spec: MaasMachineSpec{
+			newMachineTemplate: &OmniMachineTemplate{
+				Spec: OmniMachineTemplateSpec{
+					Template: OmniMachineTemplateResource{
+						Spec: OmniMachineSpec{
 							MinCPU:        &cpuBefore,
 							MinMemoryInMB: &memoryBefore,
 							Image:         "ubuntu1804-k8s-1.20",

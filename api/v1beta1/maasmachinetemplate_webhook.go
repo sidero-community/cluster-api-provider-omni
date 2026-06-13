@@ -31,7 +31,7 @@ import (
 // log is for logging in this package.
 var omnimachinetemplatelog = logf.Log.WithName("omnimachinetemplate-resource")
 
-func (r *MaasMachineTemplate) SetupWebhookWithManager(mgr ctrl.Manager) error {
+func (r *OmniMachineTemplate) SetupWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr).
 		For(r).
 		Complete()
@@ -41,25 +41,25 @@ func (r *MaasMachineTemplate) SetupWebhookWithManager(mgr ctrl.Manager) error {
 //+kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-cluster-x-k8s-io-v1beta1-omnimachinetemplate,mutating=false,failurePolicy=fail,groups=infrastructure.cluster.x-k8s.io,resources=omnimachinetemplates,versions=v1beta1,name=vomnimachinetemplate.kb.io,sideEffects=None,admissionReviewVersions=v1beta1;v1
 
 var (
-	_ webhook.Defaulter = &MaasMachineTemplate{}
-	_ webhook.Validator = &MaasMachineTemplate{}
+	_ webhook.Defaulter = &OmniMachineTemplate{}
+	_ webhook.Validator = &OmniMachineTemplate{}
 )
 
 // Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *MaasMachineTemplate) Default() {
+func (r *OmniMachineTemplate) Default() {
 	omnimachinetemplatelog.Info("default", "name", r.Name)
 }
 
 // ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasMachineTemplate) ValidateCreate() (admission.Warnings, error) {
+func (r *OmniMachineTemplate) ValidateCreate() (admission.Warnings, error) {
 	omnimachinetemplatelog.Info("validate create", "name", r.Name)
 	return nil, nil
 }
 
 // ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasMachineTemplate) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
+func (r *OmniMachineTemplate) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
 	omnimachinetemplatelog.Info("validate update", "name", r.Name)
-	oldM := old.(*MaasMachineTemplate)
+	oldM := old.(*OmniMachineTemplate)
 
 	if r.Spec.Template.Spec.Image != oldM.Spec.Template.Spec.Image {
 		return nil, apierrors.NewBadRequest(fmt.Sprintf("omni machine template image change is not allowed, old=%s, new=%s", oldM.Spec.Template.Spec.Image, r.Spec.Template.Spec.Image))
@@ -76,7 +76,7 @@ func (r *MaasMachineTemplate) ValidateUpdate(old runtime.Object) (admission.Warn
 }
 
 // ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasMachineTemplate) ValidateDelete() (admission.Warnings, error) {
+func (r *OmniMachineTemplate) ValidateDelete() (admission.Warnings, error) {
 	omnimachinetemplatelog.Info("validate delete", "name", r.Name)
 	return nil, nil
 }

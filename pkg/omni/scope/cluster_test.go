@@ -37,11 +37,11 @@ func TestNewCluster(t *testing.T) {
 		Status:     v1beta1.ClusterStatus{},
 	}
 
-	omniCluster := &infrav1beta1.MaasCluster{
+	omniCluster := &infrav1beta1.OmniCluster{
 		TypeMeta:   metav1.TypeMeta{},
 		ObjectMeta: metav1.ObjectMeta{},
-		Spec:       infrav1beta1.MaasClusterSpec{},
-		Status:     infrav1beta1.MaasClusterStatus{},
+		Spec:       infrav1beta1.OmniClusterSpec{},
+		Status:     infrav1beta1.OmniClusterStatus{},
 	}
 
 	t.Run("new cluster scope", func(t *testing.T) {
@@ -55,7 +55,7 @@ func TestNewCluster(t *testing.T) {
 			Client:      client,
 			Logger:      log,
 			Cluster:     cluster,
-			MaasCluster: omniCluster,
+			OmniCluster: omniCluster,
 		})
 
 		g.Expect(err).ToNot(gomega.HaveOccurred())
@@ -77,7 +77,7 @@ func TestNewCluster(t *testing.T) {
 			Client:      client,
 			Logger:      log,
 			Cluster:     clusterCopy,
-			MaasCluster: omniClusterCopy,
+			OmniCluster: omniClusterCopy,
 		})
 
 		g.Expect(err).ToNot(gomega.HaveOccurred())

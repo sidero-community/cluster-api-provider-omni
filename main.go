@@ -122,7 +122,7 @@ func main() {
 	log := ctrl.Log.WithName("remote").WithName("ClusterCacheTracker")
 	tracker, err := remote.NewClusterCacheTracker(
 		mgr,
-		remote.ClusterCacheTrackerOptions{
+		clustercache.ClusterCacheOptions{
 			Log:     &log,
 			Indexes: []remote.Index{remote.NodeProviderIDIndex},
 		},
@@ -140,36 +140,36 @@ func main() {
 		os.Exit(1)
 	}
 
-	if err := (&controllers.MaasMachineReconciler{
+	if err := (&controllers.OmniMachineReconciler{
 		Client:   mgr.GetClient(),
-		Log:      ctrl.Log.WithName("controllers").WithName("MaasMachine"),
+		Log:      ctrl.Log.WithName("controllers").WithName("OmniMachine"),
 		Recorder: mgr.GetEventRecorderFor("omnimachine-controller"),
 		Tracker:  tracker,
 	}).SetupWithManager(ctx, mgr, concurrency(machineConcurrency)); err != nil {
-		setupLog.Error(err, "unable to create controller", "controller", "MaasMachine")
+		setupLog.Error(err, "unable to create controller", "controller", "OmniMachine")
 		os.Exit(1)
 	}
 
-	if err := (&controllers.MaasClusterReconciler{
+	if err := (&controllers.OmniClusterReconciler{
 		Client:   mgr.GetClient(),
-		Log:      ctrl.Log.WithName("controllers").WithName("MaasCluster"),
+		Log:      ctrl.Log.WithName("controllers").WithName("OmniCluster"),
 		Recorder: mgr.GetEventRecorderFor("omnicluster-controller"),
 		Tracker:  tracker,
 	}).SetupWithManager(mgr); err != nil {
-		setupLog.Error(err, "unable to create controller", "controller", "MaasCluster")
+		setupLog.Error(err, "unable to create controller", "controller", "OmniCluster")
 		os.Exit(1)
 	}
 
-	if err = (&infrav1beta1.MaasCluster{}).SetupWebhookWithManager(mgr); err != nil {
-		setupLog.Error(err, "unable to create webhook", "webhook", "MaasCluster")
+	if err = (&infrav1beta1.OmniCluster{}).SetupWebhookWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create webhook", "webhook", "OmniCluster")
 		os.Exit(1)
 	}
-	if err = (&infrav1beta1.MaasMachine{}).SetupWebhookWithManager(mgr); err != nil {
-		setupLog.Error(err, "unable to create webhook", "webhook", "MaasMachine")
+	if err = (&infrav1beta1.OmniMachine{}).SetupWebhookWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create webhook", "webhook", "OmniMachine")
 		os.Exit(1)
 	}
-	if err = (&infrav1beta1.MaasMachineTemplate{}).SetupWebhookWithManager(mgr); err != nil {
-		setupLog.Error(err, "unable to create webhook", "webhook", "MaasMachineTemplate")
+	if err = (&infrav1beta1.OmniMachineTemplate{}).SetupWebhookWithManager(mgr); err != nil {
+		setupLog.Error(err, "unable to create webhook", "webhook", "OmniMachineTemplate")
 		os.Exit(1)
 	}
 	// +kubebuilder:scaffold:builder

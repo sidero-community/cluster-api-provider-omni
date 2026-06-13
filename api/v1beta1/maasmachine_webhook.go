@@ -31,7 +31,7 @@ import (
 // log is for logging in this package.
 var omnimachinelog = logf.Log.WithName("omnimachine-resource")
 
-func (r *MaasMachine) SetupWebhookWithManager(mgr ctrl.Manager) error {
+func (r *OmniMachine) SetupWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr).
 		For(r).
 		Complete()
@@ -41,31 +41,31 @@ func (r *MaasMachine) SetupWebhookWithManager(mgr ctrl.Manager) error {
 //+kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-cluster-x-k8s-io-v1beta1-omnimachine,mutating=false,failurePolicy=fail,groups=infrastructure.cluster.x-k8s.io,resources=omnimachines,versions=v1beta1,name=vomnimachine.kb.io,sideEffects=None,admissionReviewVersions=v1beta1;v1
 
 var (
-	_ webhook.Defaulter = &MaasMachine{}
-	_ webhook.Validator = &MaasMachine{}
+	_ webhook.Defaulter = &OmniMachine{}
+	_ webhook.Validator = &OmniMachine{}
 )
 
 // Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *MaasMachine) Default() {
+func (r *OmniMachine) Default() {
 	omnimachinelog.Info("default", "name", r.Name)
 }
 
 // ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasMachine) ValidateCreate() (admission.Warnings, error) {
+func (r *OmniMachine) ValidateCreate() (admission.Warnings, error) {
 	omnimachinelog.Info("validate create", "name", r.Name)
 	return nil, nil
 }
 
 // ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasMachine) ValidateDelete() (admission.Warnings, error) {
+func (r *OmniMachine) ValidateDelete() (admission.Warnings, error) {
 	omnimachinelog.Info("validate delete", "name", r.Name)
 	return nil, nil
 }
 
 // ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasMachine) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
+func (r *OmniMachine) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
 	omnimachinelog.Info("validate update", "name", r.Name)
-	oldM := old.(*MaasMachine)
+	oldM := old.(*OmniMachine)
 
 	if r.Spec.Image != oldM.Spec.Image {
 		return nil, apierrors.NewBadRequest(fmt.Sprintf("omni machine image change is not allowed, old=%s, new=%s", oldM.Spec.Image, r.Spec.Image))

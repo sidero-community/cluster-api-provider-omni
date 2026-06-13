@@ -21,7 +21,7 @@ type Service struct {
 func NewService(machineScope *scope.MachineScope) *Service {
 	return &Service{
 		scope:      machineScope,
-		omniClient: scope.NewMaasClient(machineScope.ClusterScope),
+		omniClient: scope.NewOmniClient(machineScope.ClusterScope),
 	}
 }
 
@@ -59,7 +59,7 @@ func (s *Service) DeployMachine(userDataB64 string) (_ *infrav1beta1.Machine, re
 	ctx := context.TODO()
 	log := textlogger.NewLogger(textlogger.NewConfig())
 
-	mm := s.scope.MaasMachine
+	mm := s.scope.OmniMachine
 
 	failureDomain := mm.Spec.FailureDomain
 	if failureDomain == nil {

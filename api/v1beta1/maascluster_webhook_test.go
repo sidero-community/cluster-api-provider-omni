@@ -22,7 +22,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func TestMaasCluster_ValidateCreate(t *testing.T) {
+func TestOmniCluster_ValidateCreate(t *testing.T) {
 	tests := []struct {
 		name      string
 		dnsDomain string
@@ -41,16 +41,16 @@ func TestMaasCluster_ValidateCreate(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			cluster := &MaasCluster{
+			cluster := &OmniCluster{
 				TypeMeta: metav1.TypeMeta{
 					APIVersion: GroupVersion.String(),
-					Kind:       "MaasCluster",
+					Kind:       "OmniCluster",
 				},
 				ObjectMeta: metav1.ObjectMeta{
 					Name:      "test",
 					Namespace: "default",
 				},
-				Spec: MaasClusterSpec{
+				Spec: OmniClusterSpec{
 					DNSDomain: tt.dnsDomain,
 				},
 			}
@@ -67,19 +67,19 @@ func TestMaasCluster_ValidateCreate(t *testing.T) {
 func TestMAASCluster_Update(t *testing.T) {
 	tests := []struct {
 		name       string
-		oldCluster *MaasCluster
-		newCluster *MaasCluster
+		oldCluster *OmniCluster
+		newCluster *OmniCluster
 		wantErr    bool
 	}{
 		{
 			name: "change in dnsDomain should not be allowed",
-			oldCluster: &MaasCluster{
-				Spec: MaasClusterSpec{
+			oldCluster: &OmniCluster{
+				Spec: OmniClusterSpec{
 					DNSDomain: "omni.sc",
 				},
 			},
-			newCluster: &MaasCluster{
-				Spec: MaasClusterSpec{
+			newCluster: &OmniCluster{
+				Spec: OmniClusterSpec{
 					DNSDomain: "omni.omni",
 				},
 			},

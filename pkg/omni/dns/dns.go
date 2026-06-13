@@ -20,7 +20,7 @@ var ErrNotFound = errors.New("resource not found")
 func NewService(clusterScope *scope.ClusterScope) *Service {
 	return &Service{
 		scope:      clusterScope,
-		omniClient: scope.NewMaasClient(clusterScope),
+		omniClient: scope.NewOmniClient(clusterScope),
 	}
 }
 
@@ -70,7 +70,7 @@ func (s *Service) UpdateDNSAttachments(IPs []string) error {
 }
 
 // TODO do at some point
-//func MachineIsRunning(m *infrainfrav1beta1.MaasMachine) bool {
+//func MachineIsRunning(m *infrainfrav1beta1.OmniMachine) bool {
 //	if !m.Status.MachinePowered {
 //		return false
 //	}

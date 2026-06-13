@@ -22,7 +22,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-func TestMaasMachine_ValidateUpdate(t *testing.T) {
+func TestOmniMachine_ValidateUpdate(t *testing.T) {
 	cpuBefore := 10
 	cpuAfter := 11
 	memoryBefore := 100
@@ -30,21 +30,21 @@ func TestMaasMachine_ValidateUpdate(t *testing.T) {
 
 	tests := []struct {
 		name       string
-		oldMachine *MaasMachine
-		newMachine *MaasMachine
+		oldMachine *OmniMachine
+		newMachine *OmniMachine
 		wantErr    bool
 	}{
 		{
 			name: "change in min memory, cpu or image should not be allowed",
-			oldMachine: &MaasMachine{
-				Spec: MaasMachineSpec{
+			oldMachine: &OmniMachine{
+				Spec: OmniMachineSpec{
 					MinCPU:        &cpuBefore,
 					MinMemoryInMB: &memoryBefore,
 					Image:         "ubuntu1804-k8s-1.19",
 				},
 			},
-			newMachine: &MaasMachine{
-				Spec: MaasMachineSpec{
+			newMachine: &OmniMachine{
+				Spec: OmniMachineSpec{
 					MinCPU:        &cpuBefore,
 					MinMemoryInMB: &memoryAfter,
 					Image:         "ubuntu1804-k8s-1.19",
@@ -54,15 +54,15 @@ func TestMaasMachine_ValidateUpdate(t *testing.T) {
 		},
 		{
 			name: "change in min memory, cpu or image should not be allowed",
-			oldMachine: &MaasMachine{
-				Spec: MaasMachineSpec{
+			oldMachine: &OmniMachine{
+				Spec: OmniMachineSpec{
 					MinCPU:        &cpuBefore,
 					MinMemoryInMB: &memoryBefore,
 					Image:         "ubuntu1804-k8s-1.19",
 				},
 			},
-			newMachine: &MaasMachine{
-				Spec: MaasMachineSpec{
+			newMachine: &OmniMachine{
+				Spec: OmniMachineSpec{
 					MinCPU:        &cpuAfter,
 					MinMemoryInMB: &memoryBefore,
 					Image:         "ubuntu1804-k8s-1.19",
@@ -72,15 +72,15 @@ func TestMaasMachine_ValidateUpdate(t *testing.T) {
 		},
 		{
 			name: "change in min memory, cpu or image should not be allowed",
-			oldMachine: &MaasMachine{
-				Spec: MaasMachineSpec{
+			oldMachine: &OmniMachine{
+				Spec: OmniMachineSpec{
 					MinCPU:        &cpuBefore,
 					MinMemoryInMB: &memoryBefore,
 					Image:         "ubuntu1804-k8s-1.19",
 				},
 			},
-			newMachine: &MaasMachine{
-				Spec: MaasMachineSpec{
+			newMachine: &OmniMachine{
+				Spec: OmniMachineSpec{
 					MinCPU:        &cpuBefore,
 					MinMemoryInMB: &memoryBefore,
 					Image:         "ubuntu1804-k8s-1.20",

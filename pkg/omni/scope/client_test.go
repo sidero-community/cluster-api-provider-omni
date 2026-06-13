@@ -17,17 +17,18 @@ limitations under the License.
 package scope
 
 import (
-	"github.com/onsi/gomega"
 	"os"
 	"testing"
+
+	"github.com/onsi/gomega"
 )
 
-func TestNewMaasClient(t *testing.T) {
+func TestNewOmniClient(t *testing.T) {
 	t.Run("no MAAS env should panic", func(t *testing.T) {
 		g := gomega.NewGomegaWithT(t)
 
 		f := func() {
-			NewMaasClient(&ClusterScope{})
+			NewOmniClient(&ClusterScope{})
 		}
 
 		g.Expect(f).Should(gomega.Panic())
@@ -38,7 +39,7 @@ func TestNewMaasClient(t *testing.T) {
 
 		os.Setenv("MAAS_ENDPOINT", "http://example.com/MAAS")
 		f := func() {
-			NewMaasClient(&ClusterScope{})
+			NewOmniClient(&ClusterScope{})
 		}
 
 		g.Expect(f).Should(gomega.Panic())
@@ -50,7 +51,7 @@ func TestNewMaasClient(t *testing.T) {
 		os.Setenv("MAAS_ENDPOINT", "http://example.com/MAAS")
 		os.Setenv("MAAS_API_KEY", "a:b:c")
 
-		client := NewMaasClient(&ClusterScope{})
+		client := NewOmniClient(&ClusterScope{})
 		g.Expect(client).ToNot(gomega.BeNil())
 	})
 }

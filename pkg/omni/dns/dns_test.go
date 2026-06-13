@@ -23,8 +23,8 @@ func TestDNS(t *testing.T) {
 			Name: "a",
 		},
 	}
-	omniCluster := &infrav1beta1.MaasCluster{
-		Spec: infrav1beta1.MaasClusterSpec{
+	omniCluster := &infrav1beta1.OmniCluster{
+		Spec: infrav1beta1.OmniClusterSpec{
 			DNSDomain: "b.com",
 		},
 	}
@@ -39,7 +39,7 @@ func TestDNS(t *testing.T) {
 			scope: &scope.ClusterScope{
 				Logger:      log,
 				Cluster:     cluster,
-				MaasCluster: omniCluster,
+				OmniCluster: omniCluster,
 			},
 			omniClient: mockClientSetInterface,
 		}
@@ -69,7 +69,7 @@ func TestDNS(t *testing.T) {
 			scope: &scope.ClusterScope{
 				Logger:      log,
 				Cluster:     cluster,
-				MaasCluster: omniCluster,
+				OmniCluster: omniCluster,
 			},
 			omniClient: mockClientSetInterface,
 		}
@@ -96,7 +96,7 @@ func TestDNS(t *testing.T) {
 			scope: &scope.ClusterScope{
 				Logger:      log,
 				Cluster:     cluster,
-				MaasCluster: omniCluster,
+				OmniCluster: omniCluster,
 			},
 			omniClient: mockClientSetInterface,
 		}

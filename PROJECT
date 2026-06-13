@@ -2,30 +2,30 @@ domain: cluster.x-k8s.io
 repo: github.com/sidero-community/cluster-api-provider-omni
 resources:
 - group: infrastructure
-  kind: MaasCluster
+  kind: OmniCluster
   version: v1alpha3
 - group: infrastructure
-  kind: MaasMachine
+  kind: OmniMachine
   version: v1alpha3
 - group: infrastructure
-  kind: MaasMachineTemplate
+  kind: OmniMachineTemplate
   version: v1alpha3
 - group: infrastructure
-  kind: MaasMachine
+  kind: OmniMachine
   version: v1alpha4
 - group: infrastructure
-  kind: MaasCluster
+  kind: OmniCluster
   version: v1alpha4
 - group: infrastructure
-  kind: MaasMachineTemplate
+  kind: OmniMachineTemplate
   version: v1alpha4
 - group: infrastructure
-  kind: MaasCluster
+  kind: OmniCluster
   version: v1beta1
 - group: infrastructure
-  kind: MaasMachine
+  kind: OmniMachine
   version: v1beta1
 - group: infrastructure
-  kind: MaasMachineTemplate
+  kind: OmniMachineTemplate
   version: v1beta1
 version: "2"

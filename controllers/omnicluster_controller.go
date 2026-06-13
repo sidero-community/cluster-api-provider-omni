@@ -29,7 +29,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	clusterv1 "sigs.k8s.io/cluster-api/api/v1beta1"
-	"sigs.k8s.io/cluster-api/controllers/remote"
+	"sigs.k8s.io/cluster-api/controllers/clustercache"
 	"sigs.k8s.io/cluster-api/util"
 	"sigs.k8s.io/cluster-api/util/conditions"
 	"sigs.k8s.io/cluster-api/util/predicates"
@@ -48,26 +48,26 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/controller"
 )
 
-// MaasClusterReconciler reconciles a MaasCluster object
-type MaasClusterReconciler struct {
+// OmniClusterReconciler reconciles a OmniCluster object
+type OmniClusterReconciler struct {
 	client.Client
 	Log                 logr.Logger
 	Scheme              *runtime.Scheme
 	Recorder            record.EventRecorder
 	GenericEventChannel chan event.GenericEvent
-	Tracker             *remote.ClusterCacheTracker
+	Tracker             clustercache.ClusterCache
 }
 
 //+kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=omniclusters,verbs=get;list;watch;create;update;patch;delete
 //+kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=omniclusters/status,verbs=get;update;patch
 
-// Reconcile reads that state of the cluster for a MaasCluster object and makes changes based on the state read
-// and what is in the MaasCluster.Spec
-func (r *MaasClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, rerr error) {
+// Reconcile reads that state of the cluster for a OmniCluster object and makes changes based on the state read
+// and what is in the OmniCluster.Spec
+func (r *OmniClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, rerr error) {
 	log := r.Log.WithValues("omnicluster", req.Name)
 
-	// Fetch the MaasCluster instance
-	omniCluster := &infrav1beta1.MaasCluster{}
+	// Fetch the OmniCluster instance
+	omniCluster := &infrav1beta1.OmniCluster{}
 	if err := r.Client.Get(ctx, req.NamespacedName, omniCluster); err != nil {
 		if apierrors.IsNotFound(err) {
 			return ctrl.Result{}, nil
@@ -80,7 +80,7 @@ func (r *MaasClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 		return ctrl.Result{}, err
 	}
 	if cluster == nil {
-		log.Info("Waiting for Cluster Controller to set OwnerRef on MaasCluster")
+		log.Info("Waiting for Cluster Controller to set OwnerRef on OmniCluster")
 		return ctrl.Result{}, nil
 	}
 
@@ -89,7 +89,7 @@ func (r *MaasClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 		Client:              r.Client,
 		Logger:              log,
 		Cluster:             cluster,
-		MaasCluster:         omniCluster,
+		OmniCluster:         omniCluster,
 		ClusterEventChannel: r.GenericEventChannel,
 		ControllerName:      "omnicluster",
 		Tracker:             r.Tracker,
@@ -125,10 +125,10 @@ func (r *MaasClusterReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	return r.reconcileNormal(ctx, clusterScope)
 }
 
-func (r *MaasClusterReconciler) reconcileDelete(ctx context.Context, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
-	clusterScope.Info("Reconciling MaasCluster delete")
+func (r *OmniClusterReconciler) reconcileDelete(ctx context.Context, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
+	clusterScope.Info("Reconciling OmniCluster delete")
 
-	omniCluster := clusterScope.MaasCluster
+	omniCluster := clusterScope.OmniCluster
 
 	omniMachines, err := infrautil.GetMAASMachinesInCluster(ctx, r.Client, clusterScope.Cluster.Namespace, clusterScope.Cluster.Name)
 	if err != nil {
@@ -149,8 +149,8 @@ func (r *MaasClusterReconciler) reconcileDelete(ctx context.Context, clusterScop
 	return reconcile.Result{}, nil
 }
 
-func (r *MaasClusterReconciler) reconcileDNSAttachments(clusterScope *scope.ClusterScope, dnssvc *dns.Service) error {
-	machines, err := clusterScope.GetClusterMaasMachines()
+func (r *OmniClusterReconciler) reconcileDNSAttachments(clusterScope *scope.ClusterScope, dnssvc *dns.Service) error {
+	machines, err := clusterScope.GetClusterOmniMachines()
 	if err != nil {
 		return errors.Wrapf(err, "Unable to list all omni machines")
 	}
@@ -162,8 +162,8 @@ func (r *MaasClusterReconciler) reconcileDNSAttachments(clusterScope *scope.Clus
 		return errors.Wrap(err, "Unable to get the dns resources")
 	}
 
-	machinesPendingAttachment := make([]*infrav1beta1.MaasMachine, 0)
-	machinesPendingDetachment := make([]*infrav1beta1.MaasMachine, 0)
+	machinesPendingAttachment := make([]*infrav1beta1.OmniMachine, 0)
+	machinesPendingDetachment := make([]*infrav1beta1.OmniMachine, 0)
 
 	for _, m := range machines {
 		if !IsControlPlaneMachine(m) {
@@ -187,7 +187,7 @@ func (r *MaasClusterReconciler) reconcileDNSAttachments(clusterScope *scope.Clus
 
 			runningIpAddresses = append(runningIpAddresses, machineIP)
 		}
-		//r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeNormal, "SuccessfulDetachControlPlaneDNS",
+		//r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeNormal, "SuccessfulDetachControlPlaneDNS",
 		//	"Control plane instance %q is de-registered from load balancer", i.ID)
 		//runningIpAddresses = append(runningIpAddresses, m.)
 	}
@@ -203,13 +203,13 @@ func (r *MaasClusterReconciler) reconcileDNSAttachments(clusterScope *scope.Clus
 }
 
 // IsControlPlaneMachine checks machine is a control plane node.
-func IsControlPlaneMachine(m *infrav1beta1.MaasMachine) bool {
+func IsControlPlaneMachine(m *infrav1beta1.OmniMachine) bool {
 	_, ok := m.ObjectMeta.Labels[clusterv1.MachineControlPlaneLabel]
 	return ok
 }
 
 // IsRunning returns if the machine is running
-func IsRunning(m *infrav1beta1.MaasMachine) bool {
+func IsRunning(m *infrav1beta1.OmniMachine) bool {
 	if !m.Status.MachinePowered {
 		return false
 	}
@@ -218,7 +218,7 @@ func IsRunning(m *infrav1beta1.MaasMachine) bool {
 	return state != nil && infrav1beta1.MachineRunningStates.Has(string(*state))
 }
 
-func getExternalMachineIP(machine *infrav1beta1.MaasMachine) string {
+func getExternalMachineIP(machine *infrav1beta1.OmniMachine) string {
 	for _, i := range machine.Status.Addresses {
 		if i.Type == clusterv1.MachineExternalIP {
 			return i.Address
@@ -227,10 +227,10 @@ func getExternalMachineIP(machine *infrav1beta1.MaasMachine) string {
 	return ""
 }
 
-func (r *MaasClusterReconciler) reconcileNormal(_ context.Context, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
-	clusterScope.Info("Reconciling MaasCluster")
+func (r *OmniClusterReconciler) reconcileNormal(_ context.Context, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
+	clusterScope.Info("Reconciling OmniCluster")
 
-	omniCluster := clusterScope.MaasCluster
+	omniCluster := clusterScope.OmniCluster
 
 	// Add finalizer first if not exist to avoid the race condition between init and delete
 	if !controllerutil.ContainsFinalizer(omniCluster, infrav1beta1.ClusterFinalizer) {
@@ -273,7 +273,7 @@ func (r *MaasClusterReconciler) reconcileNormal(_ context.Context, clusterScope 
 
 	}
 
-	clusterScope.ReconcileMaasClusterWhenAPIServerIsOnline()
+	clusterScope.ReconcileOmniClusterWhenAPIServerIsOnline()
 	if k, _ := clusterScope.IsAPIServerOnline(); !k {
 		conditions.MarkFalse(omniCluster, infrav1beta1.APIServerAvailableCondition, infrav1beta1.APIServerNotReadyReason, clusterv1.ConditionSeverityWarning, "")
 		return ctrl.Result{}, nil
@@ -286,25 +286,25 @@ func (r *MaasClusterReconciler) reconcileNormal(_ context.Context, clusterScope 
 }
 
 // SetupWithManager will add watches for this controller
-func (r *MaasClusterReconciler) SetupWithManager(mgr ctrl.Manager) error {
+func (r *OmniClusterReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	recover := true
 	if r.GenericEventChannel == nil {
 		r.GenericEventChannel = make(chan event.GenericEvent)
 	}
 
 	c, err := ctrl.NewControllerManagedBy(mgr).
-		For(&infrav1beta1.MaasCluster{}).
+		For(&infrav1beta1.OmniCluster{}).
 		WithOptions(controller.Options{
 			RecoverPanic: &recover,
 		}).
 		Watches(
-			&infrav1beta1.MaasMachine{},
+			&infrav1beta1.OmniMachine{},
 			handler.EnqueueRequestsFromMapFunc(r.controlPlaneMachineToCluster),
 		).
 		Watches(
 			&clusterv1.Cluster{},
 			handler.EnqueueRequestsFromMapFunc(
-				util.ClusterToInfrastructureMapFunc(context.Background(), infrav1beta1.GroupVersion.WithKind("MaasCluster"), mgr.GetClient(), &infrav1beta1.MaasCluster{}),
+				util.ClusterToInfrastructureMapFunc(context.Background(), infrav1beta1.GroupVersion.WithKind("OmniCluster"), mgr.GetClient(), &infrav1beta1.OmniCluster{}),
 			),
 			//predicates.ClusterUnpaused(mgr.GetScheme(), r.Log),
 		).
@@ -325,12 +325,12 @@ func (r *MaasClusterReconciler) SetupWithManager(mgr ctrl.Manager) error {
 }
 
 // controlPlaneMachineToCluster is a handler.ToRequestsFunc to be used
-// to enqueue requests for reconciliation for MaasCluster to update
+// to enqueue requests for reconciliation for OmniCluster to update
 // its status.apiEndpoints field.
-func (r *MaasClusterReconciler) controlPlaneMachineToCluster(_ context.Context, o client.Object) []ctrl.Request {
-	omniMachine, ok := o.(*infrav1beta1.MaasMachine)
+func (r *OmniClusterReconciler) controlPlaneMachineToCluster(_ context.Context, o client.Object) []ctrl.Request {
+	omniMachine, ok := o.(*infrav1beta1.OmniMachine)
 	if !ok {
-		r.Log.Error(nil, fmt.Sprintf("expected a MaasMachine but got a %T", o))
+		r.Log.Error(nil, fmt.Sprintf("expected a OmniMachine but got a %T", o))
 		return nil
 	}
 	if !IsControlPlaneMachine(omniMachine) {
@@ -342,19 +342,19 @@ func (r *MaasClusterReconciler) controlPlaneMachineToCluster(_ context.Context, 
 	// Fetch the CAPI Cluster.
 	cluster, err := util.GetClusterFromMetadata(ctx, r.Client, omniMachine.ObjectMeta)
 	if err != nil {
-		r.Log.Error(err, "MaasMachine is missing cluster label or cluster does not exist",
+		r.Log.Error(err, "OmniMachine is missing cluster label or cluster does not exist",
 			"namespace", omniMachine.Namespace, "name", omniMachine.Name)
 		return nil
 	}
 
-	// Fetch the MaasCluster
-	omniCluster := &infrav1beta1.MaasCluster{}
+	// Fetch the OmniCluster
+	omniCluster := &infrav1beta1.OmniCluster{}
 	omniClusterKey := client.ObjectKey{
 		Namespace: omniMachine.Namespace,
 		Name:      cluster.Spec.InfrastructureRef.Name,
 	}
 	if err := r.Client.Get(ctx, omniClusterKey, omniCluster); err != nil {
-		r.Log.Error(err, "failed to get MaasCluster",
+		r.Log.Error(err, "failed to get OmniCluster",
 			"namespace", omniClusterKey.Namespace, "name", omniClusterKey.Name)
 		return nil
 	}

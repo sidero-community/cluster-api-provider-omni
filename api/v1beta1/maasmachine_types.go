@@ -23,13 +23,13 @@ import (
 )
 
 const (
-	// MachineFinalizer allows MaasMachineReconciler to clean up resources associated with MaasMachine before
+	// MachineFinalizer allows OmniMachineReconciler to clean up resources associated with OmniMachine before
 	// removing it from the apiserver.
 	MachineFinalizer = "omnimachine.infrastructure.cluster.x-k8s.io"
 )
 
-// MaasMachineSpec defines the desired state of MaasMachine
-type MaasMachineSpec struct {
+// OmniMachineSpec defines the desired state of OmniMachine
+type OmniMachineSpec struct {
 
 	// FailureDomain is the failure domain the machine will be created in.
 	// Must match a key in the FailureDomains map stored on the cluster object.
@@ -65,8 +65,8 @@ type MaasMachineSpec struct {
 	Image string `json:"image"`
 }
 
-// MaasMachineStatus defines the observed state of MaasMachine
-type MaasMachineStatus struct {
+// OmniMachineStatus defines the observed state of OmniMachine
+type OmniMachineStatus struct {
 
 	// Ready denotes that the machine (omni container) is ready
 	// +kubebuilder:default=false
@@ -87,7 +87,7 @@ type MaasMachineStatus struct {
 	// Addresses contains the associated addresses for the omni machine.
 	Addresses []clusterv1.MachineAddress `json:"addresses,omitempty"`
 
-	// Conditions defines current service state of the MaasMachine.
+	// Conditions defines current service state of the OmniMachine.
 	Conditions clusterv1.Conditions `json:"conditions,omitempty"`
 
 	// FailureReason will be set in the event that there is a terminal problem
@@ -106,32 +106,32 @@ type MaasMachineStatus struct {
 //+kubebuilder:subresource:status
 //+kubebuilder:storageversion
 
-// MaasMachine is the Schema for the omnimachines API
-type MaasMachine struct {
+// OmniMachine is the Schema for the omnimachines API
+type OmniMachine struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   MaasMachineSpec   `json:"spec,omitempty"`
-	Status MaasMachineStatus `json:"status,omitempty"`
+	Spec   OmniMachineSpec   `json:"spec,omitempty"`
+	Status OmniMachineStatus `json:"status,omitempty"`
 }
 
-func (c *MaasMachine) GetConditions() clusterv1.Conditions {
+func (c *OmniMachine) GetConditions() clusterv1.Conditions {
 	return c.Status.Conditions
 }
 
-func (c *MaasMachine) SetConditions(conditions clusterv1.Conditions) {
+func (c *OmniMachine) SetConditions(conditions clusterv1.Conditions) {
 	c.Status.Conditions = conditions
 }
 
 //+kubebuilder:object:root=true
 
-// MaasMachineList contains a list of MaasMachine
-type MaasMachineList struct {
+// OmniMachineList contains a list of OmniMachine
+type OmniMachineList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []MaasMachine `json:"items"`
+	Items           []OmniMachine `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&MaasMachine{}, &MaasMachineList{})
+	SchemeBuilder.Register(&OmniMachine{}, &OmniMachineList{})
 }

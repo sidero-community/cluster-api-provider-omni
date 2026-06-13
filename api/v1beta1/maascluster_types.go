@@ -22,13 +22,13 @@ import (
 )
 
 const (
-	// ClusterFinalizer allows MaasClusterReconciler to clean up resources associated with MaasCluster before
+	// ClusterFinalizer allows OmniClusterReconciler to clean up resources associated with OmniCluster before
 	// removing it from the apiserver.
 	ClusterFinalizer = "omnicluster.infrastructure.cluster.x-k8s.io"
 )
 
-// MaasClusterSpec defines the desired state of MaasCluster
-type MaasClusterSpec struct {
+// OmniClusterSpec defines the desired state of OmniCluster
+type OmniClusterSpec struct {
 	// DNSDomain configures the Omni domain to create the cluster on (e.g omni)
 	// +kubebuilder:validation:MinLength=1
 	DNSDomain string `json:"dnsDomain"`
@@ -43,8 +43,8 @@ type MaasClusterSpec struct {
 	FailureDomains []string `json:"failureDomains,omitempty"`
 }
 
-// MaasClusterStatus defines the observed state of MaasCluster
-type MaasClusterStatus struct {
+// OmniClusterStatus defines the observed state of OmniCluster
+type OmniClusterStatus struct {
 	// INSERT ADDITIONAL STATUS FIELD - define observed state of cluster
 	// Important: Run "make" to regenerate code after modifying this file
 	// Ready denotes that the omni cluster (infrastructure) is ready.
@@ -58,7 +58,7 @@ type MaasClusterStatus struct {
 	// will use this if we populate it.
 	FailureDomains clusterv1.FailureDomains `json:"failureDomains,omitempty"`
 
-	// Conditions defines current service state of the MaasCluster.
+	// Conditions defines current service state of the OmniCluster.
 	// +optional
 	Conditions clusterv1.Conditions `json:"conditions,omitempty"`
 }
@@ -89,32 +89,32 @@ func (in APIEndpoint) IsZero() bool {
 //+kubebuilder:subresource:status
 //+kubebuilder:storageversion
 
-// MaasCluster is the Schema for the omniclusters API
-type MaasCluster struct {
+// OmniCluster is the Schema for the omniclusters API
+type OmniCluster struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec   MaasClusterSpec   `json:"spec,omitempty"`
-	Status MaasClusterStatus `json:"status,omitempty"`
+	Spec   OmniClusterSpec   `json:"spec,omitempty"`
+	Status OmniClusterStatus `json:"status,omitempty"`
 }
 
-func (in *MaasCluster) GetConditions() clusterv1.Conditions {
+func (in *OmniCluster) GetConditions() clusterv1.Conditions {
 	return in.Status.Conditions
 }
 
-func (in *MaasCluster) SetConditions(conditions clusterv1.Conditions) {
+func (in *OmniCluster) SetConditions(conditions clusterv1.Conditions) {
 	in.Status.Conditions = conditions
 }
 
 //+kubebuilder:object:root=true
 
-// MaasClusterList contains a list of MaasCluster
-type MaasClusterList struct {
+// OmniClusterList contains a list of OmniCluster
+type OmniClusterList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []MaasCluster `json:"items"`
+	Items           []OmniCluster `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&MaasCluster{}, &MaasClusterList{})
+	SchemeBuilder.Register(&OmniCluster{}, &OmniClusterList{})
 }

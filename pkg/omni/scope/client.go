@@ -20,9 +20,9 @@ import (
 	"os"
 )
 
-// NewMaasClient creates a new Omni client for a given session
+// NewOmniClient creates a new Omni client for a given session
 // TODO (looking up on Env really the besT? though it is kind of what EC2 does
-func NewMaasClient(_ *ClusterScope) omniclient.ClientSetInterface {
+func NewOmniClient(_ *ClusterScope) omniclient.ClientSetInterface {
 
 	omniEndpoint := os.Getenv("MAAS_ENDPOINT")
 	if omniEndpoint == "" {

@@ -1,6 +1,6 @@
 # Creates a cluster with one control-plane node
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-kind: MaasCluster
+kind: OmniCluster
 metadata:
   name: t-cluster
   namespace: default
@@ -27,11 +27,11 @@ spec:
     name: t-cluster-control-plane
   infrastructureRef:
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-    kind: MaasCluster
+    kind: OmniCluster
     name: t-cluster
 ---
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-kind: MaasMachineTemplate
+kind: OmniMachineTemplate
 metadata:
   name: t-cluster-control-plane
   namespace: default

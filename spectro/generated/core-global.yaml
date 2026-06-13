@@ -27,8 +27,8 @@ spec:
   names:
     categories:
     - cluster-api
-    kind: MaasCluster
-    listKind: MaasClusterList
+    kind: OmniCluster
+    listKind: OmniClusterList
     plural: omniclusters
     singular: omnicluster
   scope: Namespaced
@@ -36,7 +36,7 @@ spec:
   - name: v1alpha3
     schema:
       openAPIV3Schema:
-        description: MaasCluster is the Schema for the omniclusters API
+        description: OmniCluster is the Schema for the omniclusters API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -47,7 +47,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasClusterSpec defines the desired state of MaasCluster
+            description: OmniClusterSpec defines the desired state of OmniCluster
             properties:
               controlPlaneEndpoint:
                 description: ControlPlaneEndpoint represents the endpoint used to communicate with the control plane.
@@ -74,10 +74,10 @@ spec:
             - dnsDomain
             type: object
           status:
-            description: MaasClusterStatus defines the observed state of MaasCluster
+            description: OmniClusterStatus defines the observed state of OmniCluster
             properties:
               conditions:
-                description: Conditions defines current service state of the MaasCluster.
+                description: Conditions defines current service state of the OmniCluster.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:
@@ -142,7 +142,7 @@ spec:
   - name: v1alpha4
     schema:
       openAPIV3Schema:
-        description: MaasCluster is the Schema for the omniclusters API
+        description: OmniCluster is the Schema for the omniclusters API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -153,7 +153,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasClusterSpec defines the desired state of MaasCluster
+            description: OmniClusterSpec defines the desired state of OmniCluster
             properties:
               controlPlaneEndpoint:
                 description: ControlPlaneEndpoint represents the endpoint used to communicate with the control plane.
@@ -181,10 +181,10 @@ spec:
             - dnsDomain
             type: object
           status:
-            description: MaasClusterStatus defines the observed state of MaasCluster
+            description: OmniClusterStatus defines the observed state of OmniCluster
             properties:
               conditions:
-                description: Conditions defines current service state of the MaasCluster.
+                description: Conditions defines current service state of the OmniCluster.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:
@@ -249,7 +249,7 @@ spec:
   - name: v1beta1
     schema:
       openAPIV3Schema:
-        description: MaasCluster is the Schema for the omniclusters API
+        description: OmniCluster is the Schema for the omniclusters API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -260,7 +260,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasClusterSpec defines the desired state of MaasCluster
+            description: OmniClusterSpec defines the desired state of OmniCluster
             properties:
               controlPlaneEndpoint:
                 description: ControlPlaneEndpoint represents the endpoint used to communicate with the control plane.
@@ -288,10 +288,10 @@ spec:
             - dnsDomain
             type: object
           status:
-            description: MaasClusterStatus defines the observed state of MaasCluster
+            description: OmniClusterStatus defines the observed state of OmniCluster
             properties:
               conditions:
-                description: Conditions defines current service state of the MaasCluster.
+                description: Conditions defines current service state of the OmniCluster.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:
@@ -390,8 +390,8 @@ spec:
   names:
     categories:
     - cluster-api
-    kind: MaasMachine
-    listKind: MaasMachineList
+    kind: OmniMachine
+    listKind: OmniMachineList
     plural: omnimachines
     singular: omnimachine
   scope: Namespaced
@@ -399,7 +399,7 @@ spec:
   - name: v1alpha3
     schema:
       openAPIV3Schema:
-        description: MaasMachine is the Schema for the omnimachines API
+        description: OmniMachine is the Schema for the omnimachines API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -410,7 +410,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineSpec defines the desired state of MaasMachine
+            description: OmniMachineSpec defines the desired state of OmniMachine
             properties:
               failureDomain:
                 description: FailureDomain is the failure domain the machine will be created in. Must match a key in the FailureDomains map stored on the cluster object.
@@ -437,7 +437,7 @@ spec:
             - image
             type: object
           status:
-            description: MaasMachineStatus defines the observed state of MaasMachine
+            description: OmniMachineStatus defines the observed state of OmniMachine
             properties:
               addresses:
                 description: Addresses contains the associated addresses for the omni machine.
@@ -456,7 +456,7 @@ spec:
                   type: object
                 type: array
               conditions:
-                description: Conditions defines current service state of the MaasMachine.
+                description: Conditions defines current service state of the OmniMachine.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:
@@ -517,7 +517,7 @@ spec:
   - name: v1alpha4
     schema:
       openAPIV3Schema:
-        description: MaasMachine is the Schema for the omnimachines API
+        description: OmniMachine is the Schema for the omnimachines API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -528,7 +528,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineSpec defines the desired state of MaasMachine
+            description: OmniMachineSpec defines the desired state of OmniMachine
             properties:
               failureDomain:
                 description: FailureDomain is the failure domain the machine will be created in. Must match a key in the FailureDomains map stored on the cluster object.
@@ -560,7 +560,7 @@ spec:
             - minMemory
             type: object
           status:
-            description: MaasMachineStatus defines the observed state of MaasMachine
+            description: OmniMachineStatus defines the observed state of OmniMachine
             properties:
               addresses:
                 description: Addresses contains the associated addresses for the omni machine.
@@ -579,7 +579,7 @@ spec:
                   type: object
                 type: array
               conditions:
-                description: Conditions defines current service state of the MaasMachine.
+                description: Conditions defines current service state of the OmniMachine.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:
@@ -640,7 +640,7 @@ spec:
   - name: v1beta1
     schema:
       openAPIV3Schema:
-        description: MaasMachine is the Schema for the omnimachines API
+        description: OmniMachine is the Schema for the omnimachines API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -651,7 +651,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineSpec defines the desired state of MaasMachine
+            description: OmniMachineSpec defines the desired state of OmniMachine
             properties:
               failureDomain:
                 description: FailureDomain is the failure domain the machine will be created in. Must match a key in the FailureDomains map stored on the cluster object.
@@ -688,7 +688,7 @@ spec:
             - minMemory
             type: object
           status:
-            description: MaasMachineStatus defines the observed state of MaasMachine
+            description: OmniMachineStatus defines the observed state of OmniMachine
             properties:
               addresses:
                 description: Addresses contains the associated addresses for the omni machine.
@@ -707,7 +707,7 @@ spec:
                   type: object
                 type: array
               conditions:
-                description: Conditions defines current service state of the MaasMachine.
+                description: Conditions defines current service state of the OmniMachine.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:
@@ -802,8 +802,8 @@ spec:
   names:
     categories:
     - cluster-api
-    kind: MaasMachineTemplate
-    listKind: MaasMachineTemplateList
+    kind: OmniMachineTemplate
+    listKind: OmniMachineTemplateList
     plural: omnimachinetemplates
     singular: omnimachinetemplate
   scope: Namespaced
@@ -811,7 +811,7 @@ spec:
   - name: v1alpha3
     schema:
       openAPIV3Schema:
-        description: MaasMachineTemplate is the Schema for the omnimachinetemplates API
+        description: OmniMachineTemplate is the Schema for the omnimachinetemplates API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -822,10 +822,10 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineTemplateSpec defines the desired state of MaasMachineTemplate
+            description: OmniMachineTemplateSpec defines the desired state of OmniMachineTemplate
             properties:
               template:
-                description: MaasMachineTemplateResource describes the data needed to create a MaasMachine from a template
+                description: OmniMachineTemplateResource describes the data needed to create a OmniMachine from a template
                 properties:
                   spec:
                     description: Spec is the specification of the desired behavior of the machine.
@@ -866,7 +866,7 @@ spec:
   - name: v1alpha4
     schema:
       openAPIV3Schema:
-        description: MaasMachineTemplate is the Schema for the omnimachinetemplates API
+        description: OmniMachineTemplate is the Schema for the omnimachinetemplates API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -877,10 +877,10 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineTemplateSpec defines the desired state of MaasMachineTemplate
+            description: OmniMachineTemplateSpec defines the desired state of OmniMachineTemplate
             properties:
               template:
-                description: MaasMachineTemplateResource describes the data needed to create a MaasMachine from a template
+                description: OmniMachineTemplateResource describes the data needed to create a OmniMachine from a template
                 properties:
                   spec:
                     description: Spec is the specification of the desired behavior of the machine.
@@ -928,7 +928,7 @@ spec:
   - name: v1beta1
     schema:
       openAPIV3Schema:
-        description: MaasMachineTemplate is the Schema for the omnimachinetemplates API
+        description: OmniMachineTemplate is the Schema for the omnimachinetemplates API
         properties:
           apiVersion:
             description: 'APIVersion defines the versioned schema of this representation of an object. Servers should convert recognized schemas to the latest internal value, and may reject unrecognized values. More info: https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources'
@@ -939,10 +939,10 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineTemplateSpec defines the desired state of MaasMachineTemplate
+            description: OmniMachineTemplateSpec defines the desired state of OmniMachineTemplate
             properties:
               template:
-                description: MaasMachineTemplateResource describes the data needed to create a MaasMachine from a template
+                description: OmniMachineTemplateResource describes the data needed to create a OmniMachine from a template
                 properties:
                   spec:
                     description: Spec is the specification of the desired behavior of the machine.

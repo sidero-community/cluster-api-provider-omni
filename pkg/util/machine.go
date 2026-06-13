@@ -55,10 +55,10 @@ var providerIDRegex = regexp.MustCompile("^[^:]+://.*[^/]$")
 func GetMAASMachinesInCluster(
 	ctx context.Context,
 	controllerClient client.Client,
-	namespace, clusterName string) ([]*v1beta1.MaasMachine, error) {
+	namespace, clusterName string) ([]*v1beta1.OmniMachine, error) {
 
 	labels := map[string]string{clusterv1.ClusterNameLabel: clusterName}
-	machineList := &v1beta1.MaasMachineList{}
+	machineList := &v1beta1.OmniMachineList{}
 
 	if err := controllerClient.List(
 		ctx, machineList,
@@ -67,7 +67,7 @@ func GetMAASMachinesInCluster(
 		return nil, err
 	}
 
-	machines := make([]*v1beta1.MaasMachine, len(machineList.Items))
+	machines := make([]*v1beta1.OmniMachine, len(machineList.Items))
 	for i := range machineList.Items {
 		machines[i] = &machineList.Items[i]
 	}

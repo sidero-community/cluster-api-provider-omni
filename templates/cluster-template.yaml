@@ -1,6 +1,6 @@
 # Creates a cluster with one control-plane node and one worker node
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-kind: MaasCluster
+kind: OmniCluster
 metadata:
   name: "${CLUSTER_NAME}"
 spec:
@@ -24,12 +24,12 @@ spec:
     name: "${CLUSTER_NAME}-control-plane"
   infrastructureRef:
     apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-    kind: MaasCluster
+    kind: OmniCluster
     name: "${CLUSTER_NAME}"
 
 ---
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-kind: MaasMachineTemplate
+kind: OmniMachineTemplate
 metadata:
   name: "${CLUSTER_NAME}-control-plane"
 spec:
@@ -51,7 +51,7 @@ spec:
   machineTemplate:
     infrastructureRef:
       apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-      kind: MaasMachineTemplate
+      kind: OmniMachineTemplate
       name: "${CLUSTER_NAME}-control-plane"
   kubeadmConfigSpec:
     clusterConfiguration:
@@ -104,7 +104,7 @@ spec:
     useExperimentalRetryJoin: true
 ---
 apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-kind: MaasMachineTemplate
+kind: OmniMachineTemplate
 metadata:
   name: "${CLUSTER_NAME}-md-0"
 spec:
@@ -137,7 +137,7 @@ spec:
           name: "${CLUSTER_NAME}-md-0"
       infrastructureRef:
         apiVersion: infrastructure.cluster.x-k8s.io/v1beta1
-        kind: MaasMachineTemplate
+        kind: OmniMachineTemplate
         name: "${CLUSTER_NAME}-md-0"
 ---
 apiVersion: bootstrap.cluster.x-k8s.io/v1beta1

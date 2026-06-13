@@ -20,15 +20,15 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 )
 
-// MaasMachineTemplateSpec defines the desired state of MaasMachineTemplate
-type MaasMachineTemplateSpec struct {
-	Template MaasMachineTemplateResource `json:"template"`
+// OmniMachineTemplateSpec defines the desired state of OmniMachineTemplate
+type OmniMachineTemplateSpec struct {
+	Template OmniMachineTemplateResource `json:"template"`
 }
 
-// MaasMachineTemplateResource describes the data needed to create a MaasMachine from a template
-type MaasMachineTemplateResource struct {
+// OmniMachineTemplateResource describes the data needed to create a OmniMachine from a template
+type OmniMachineTemplateResource struct {
 	// Spec is the specification of the desired behavior of the machine.
-	Spec MaasMachineSpec `json:"spec"`
+	Spec OmniMachineSpec `json:"spec"`
 }
 
 // +kubebuilder:resource:path=omnimachinetemplates,scope=Namespaced,categories=cluster-api
@@ -36,23 +36,23 @@ type MaasMachineTemplateResource struct {
 //+kubebuilder:subresource:status
 //+kubebuilder:storageversion
 
-// MaasMachineTemplate is the Schema for the omnimachinetemplates API
-type MaasMachineTemplate struct {
+// OmniMachineTemplate is the Schema for the omnimachinetemplates API
+type OmniMachineTemplate struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 
-	Spec MaasMachineTemplateSpec `json:"spec,omitempty"`
+	Spec OmniMachineTemplateSpec `json:"spec,omitempty"`
 }
 
 //+kubebuilder:object:root=true
 
-// MaasMachineTemplateList contains a list of MaasMachineTemplate
-type MaasMachineTemplateList struct {
+// OmniMachineTemplateList contains a list of OmniMachineTemplate
+type OmniMachineTemplateList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
-	Items           []MaasMachineTemplate `json:"items"`
+	Items           []OmniMachineTemplate `json:"items"`
 }
 
 func init() {
-	SchemeBuilder.Register(&MaasMachineTemplate{}, &MaasMachineTemplateList{})
+	SchemeBuilder.Register(&OmniMachineTemplate{}, &OmniMachineTemplateList{})
 }

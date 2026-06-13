@@ -10,8 +10,8 @@ spec:
   names:
     categories:
     - cluster-api
-    kind: MaasMachine
-    listKind: MaasMachineList
+    kind: OmniMachine
+    listKind: OmniMachineList
     plural: omnimachines
     singular: omnimachine
   scope: Namespaced
@@ -19,7 +19,7 @@ spec:
   - name: v1beta1
     schema:
       openAPIV3Schema:
-        description: MaasMachine is the Schema for the omnimachines API
+        description: OmniMachine is the Schema for the omnimachines API
         properties:
           apiVersion:
             description: |-
@@ -39,7 +39,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineSpec defines the desired state of MaasMachine
+            description: OmniMachineSpec defines the desired state of OmniMachine
             properties:
               failureDomain:
                 description: |-
@@ -78,7 +78,7 @@ spec:
             - minMemory
             type: object
           status:
-            description: MaasMachineStatus defines the observed state of MaasMachine
+            description: OmniMachineStatus defines the observed state of OmniMachine
             properties:
               addresses:
                 description: Addresses contains the associated addresses for the omni machine.
@@ -97,7 +97,7 @@ spec:
                   type: object
                 type: array
               conditions:
-                description: Conditions defines current service state of the MaasMachine.
+                description: Conditions defines current service state of the OmniMachine.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:

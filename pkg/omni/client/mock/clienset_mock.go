@@ -25,7 +25,7 @@ import (
 	reflect "reflect"
 
 	gomock "github.com/golang/mock/gomock"
-	omniclient "github.com/siderolabs/omni/client"
+	omniclient "github.com/siderolabs/omni/client/pkg/client"
 )
 
 // MockClientSetInterface is a mock of ClientSetInterface interface.

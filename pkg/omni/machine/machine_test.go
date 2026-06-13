@@ -25,17 +25,17 @@ func TestMachine(t *testing.T) {
 
 	//intPlaceholder := 400
 
-	//omniMachine := &infrav1beta1.MaasMachine{
+	//omniMachine := &infrav1beta1.OmniMachine{
 	//	TypeMeta:   v1.TypeMeta{},
 	//	ObjectMeta: v1.ObjectMeta{},
-	//	Spec: infrav1beta1.MaasMachineSpec{
+	//	Spec: infrav1beta1.OmniMachineSpec{
 	//		FailureDomain: pointer.String("zone1"),
 	//		ResourcePool:  pointer.String("rp1"),
 	//		MinCPU:        &intPlaceholder,
 	//		MinMemoryInMB: &intPlaceholder,
 	//		Image:         "custom-image",
 	//	},
-	//	Status: infrav1beta1.MaasMachineStatus{},
+	//	Status: infrav1beta1.OmniMachineStatus{},
 	//}
 
 	t.Run("get machine with fqdn", func(t *testing.T) {
@@ -126,7 +126,7 @@ func TestMachine(t *testing.T) {
 	//		scope: &scope.MachineScope{
 	//			Logger:      log,
 	//			Cluster:     cluster,
-	//			MaasMachine: omniMachine,
+	//			OmniMachine: omniMachine,
 	//		},
 	//		omniClient: mockClientSetInterface,
 	//	}
@@ -196,7 +196,7 @@ func TestMachine(t *testing.T) {
 	//		scope: &scope.MachineScope{
 	//			Logger:      log,
 	//			Cluster:     cluster,
-	//			MaasMachine: omniMachine,
+	//			OmniMachine: omniMachine,
 	//		},
 	//		omniClient: mockClientSetInterface,
 	//	}

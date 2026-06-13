@@ -30,7 +30,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/apimachinery/pkg/util/wait"
 	clusterv1 "sigs.k8s.io/cluster-api/api/v1beta1"
-	"sigs.k8s.io/cluster-api/controllers/remote"
+	"sigs.k8s.io/cluster-api/controllers/clustercache"
 	"sigs.k8s.io/cluster-api/util"
 	"sigs.k8s.io/cluster-api/util/conditions"
 	"sigs.k8s.io/cluster-api/util/patch"
@@ -47,9 +47,9 @@ type ClusterScopeParams struct {
 	Client              client.Client
 	Logger              logr.Logger
 	Cluster             *clusterv1.Cluster
-	MaasCluster         *infrav1beta1.MaasCluster
+	OmniCluster         *infrav1beta1.OmniCluster
 	ControllerName      string
-	Tracker             *remote.ClusterCacheTracker
+	Tracker             clustercache.ClusterCache
 	ClusterEventChannel chan event.GenericEvent
 }
 
@@ -60,9 +60,9 @@ type ClusterScope struct {
 	patchHelper *patch.Helper
 
 	Cluster             *clusterv1.Cluster
-	MaasCluster         *infrav1beta1.MaasCluster
+	OmniCluster         *infrav1beta1.OmniCluster
 	controllerName      string
-	tracker             *remote.ClusterCacheTracker
+	tracker             clustercache.ClusterCache
 	clusterEventChannel chan event.GenericEvent
 }
 
@@ -70,7 +70,7 @@ type ClusterScope struct {
 // This is meant to be called for each reconcile iteration.
 func NewClusterScope(params ClusterScopeParams) (*ClusterScope, error) {
 
-	helper, err := patch.NewHelper(params.MaasCluster, params.Client)
+	helper, err := patch.NewHelper(params.OmniCluster, params.Client)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to init patch helper")
 	}
@@ -78,7 +78,7 @@ func NewClusterScope(params ClusterScopeParams) (*ClusterScope, error) {
 		Logger:              params.Logger,
 		client:              params.Client,
 		Cluster:             params.Cluster,
-		MaasCluster:         params.MaasCluster,
+		OmniCluster:         params.OmniCluster,
 		patchHelper:         helper,
 		controllerName:      params.ControllerName,
 		tracker:             params.Tracker,
@@ -90,18 +90,18 @@ func NewClusterScope(params ClusterScopeParams) (*ClusterScope, error) {
 func (s *ClusterScope) PatchObject() error {
 	// Always update the readyCondition by summarizing the state of other conditions.
 	// A step counter is added to represent progress during the provisioning process (instead we are hiding it during the deletion process).
-	conditions.SetSummary(s.MaasCluster,
+	conditions.SetSummary(s.OmniCluster,
 		conditions.WithConditions(
 			infrav1beta1.DNSReadyCondition,
 			infrav1beta1.APIServerAvailableCondition,
 		),
-		conditions.WithStepCounterIf(s.MaasCluster.ObjectMeta.DeletionTimestamp.IsZero()),
+		conditions.WithStepCounterIf(s.OmniCluster.ObjectMeta.DeletionTimestamp.IsZero()),
 	)
 
 	// Patch the object, ignoring conflicts on the conditions owned by this controller.
 	return s.patchHelper.Patch(
 		context.TODO(),
-		s.MaasCluster,
+		s.OmniCluster,
 		patch.WithOwnedConditions{Conditions: []clusterv1.ConditionType{
 			clusterv1.ReadyCondition,
 			infrav1beta1.DNSReadyCondition,
@@ -125,7 +125,7 @@ func (s *ClusterScope) APIServerPort() int {
 
 // SetDNSName sets the Network systemID in spec.
 func (s *ClusterScope) SetDNSName(dnsName string) {
-	s.MaasCluster.Status.Network.DNSName = dnsName
+	s.OmniCluster.Status.Network.DNSName = dnsName
 }
 
 // GetDNSName sets the Network systemID in spec.
@@ -135,21 +135,21 @@ func (s *ClusterScope) GetDNSName() string {
 		return s.Cluster.Spec.ControlPlaneEndpoint.Host
 	}
 
-	if s.MaasCluster.Status.Network.DNSName != "" {
-		return s.MaasCluster.Status.Network.DNSName
+	if s.OmniCluster.Status.Network.DNSName != "" {
+		return s.OmniCluster.Status.Network.DNSName
 	}
 
 	uid := uuid.New().String()
-	dnsName := fmt.Sprintf("%s-%s.%s", s.Cluster.Name, uid[len(uid)-DnsSuffixLength:], s.MaasCluster.Spec.DNSDomain)
+	dnsName := fmt.Sprintf("%s-%s.%s", s.Cluster.Name, uid[len(uid)-DnsSuffixLength:], s.OmniCluster.Spec.DNSDomain)
 
 	s.SetDNSName(dnsName)
 	return dnsName
 }
 
-// GetActiveMaasMachines all Omni machines NOT being deleted
-func (s *ClusterScope) GetClusterMaasMachines() ([]*infrav1beta1.MaasMachine, error) {
+// GetActiveOmniMachines all Omni machines NOT being deleted
+func (s *ClusterScope) GetClusterOmniMachines() ([]*infrav1beta1.OmniMachine, error) {
 
-	machineList := &infrav1beta1.MaasMachineList{}
+	machineList := &infrav1beta1.OmniMachineList{}
 	labels := map[string]string{clusterv1.ClusterNameLabel: s.Cluster.Name}
 
 	if err := s.client.List(
@@ -160,7 +160,7 @@ func (s *ClusterScope) GetClusterMaasMachines() ([]*infrav1beta1.MaasMachine, er
 		return nil, errors.Wrap(err, "failed to list machines")
 	}
 
-	var machines []*infrav1beta1.MaasMachine
+	var machines []*infrav1beta1.OmniMachine
 	for i := range machineList.Items {
 		m := &machineList.Items[i]
 		machines = append(machines, m)
@@ -179,7 +179,7 @@ var (
 	apiServerTriggersMu sync.Mutex
 )
 
-func (s *ClusterScope) ReconcileMaasClusterWhenAPIServerIsOnline() {
+func (s *ClusterScope) ReconcileOmniClusterWhenAPIServerIsOnline() {
 	if s.Cluster.Status.ControlPlaneReady {
 		s.Info("skipping reconcile when API server is online",
 			"reason", "ControlPlaneReady")
@@ -206,7 +206,7 @@ func (s *ClusterScope) ReconcileMaasClusterWhenAPIServerIsOnline() {
 		s.Info("stop polling API server for online check")
 		s.Info("triggering GenericEvent", "reason", "api-server-online")
 		s.clusterEventChannel <- event.GenericEvent{
-			Object: s.MaasCluster,
+			Object: s.OmniCluster,
 		}
 
 		apiServerTriggersMu.Lock()

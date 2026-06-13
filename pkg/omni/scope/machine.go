@@ -28,7 +28,7 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/utils/pointer"
 	clusterv1 "sigs.k8s.io/cluster-api/api/v1beta1"
-	"sigs.k8s.io/cluster-api/controllers/remote"
+	"sigs.k8s.io/cluster-api/controllers/clustercache"
 	capierrors "sigs.k8s.io/cluster-api/errors"
 	"sigs.k8s.io/cluster-api/util"
 	"sigs.k8s.io/cluster-api/util/conditions"
@@ -43,10 +43,10 @@ type MachineScopeParams struct {
 	Cluster        *clusterv1.Cluster
 	ClusterScope   *ClusterScope
 	Machine        *clusterv1.Machine
-	MaasMachine    *infrav1beta1.MaasMachine
+	OmniMachine    *infrav1beta1.OmniMachine
 	ControllerName string
 
-	Tracker *remote.ClusterCacheTracker
+	Tracker clustercache.ClusterCache
 }
 
 // MachineScope defines the basic context for an actuator to operate upon.
@@ -59,24 +59,24 @@ type MachineScope struct {
 	ClusterScope *ClusterScope
 
 	Machine     *clusterv1.Machine
-	MaasMachine *infrav1beta1.MaasMachine
+	OmniMachine *infrav1beta1.OmniMachine
 
 	controllerName string
-	tracker        *remote.ClusterCacheTracker
+	tracker        clustercache.ClusterCache
 }
 
 // NewMachineScope creates a new Scope from the supplied parameters.
 // This is meant to be called for each reconcile iteration.
 func NewMachineScope(params MachineScopeParams) (*MachineScope, error) {
 
-	helper, err := patch.NewHelper(params.MaasMachine, params.Client)
+	helper, err := patch.NewHelper(params.OmniMachine, params.Client)
 	if err != nil {
 		return nil, errors.Wrap(err, "failed to init patch helper")
 	}
 	return &MachineScope{
 		Logger:         params.Logger,
 		Machine:        params.Machine,
-		MaasMachine:    params.MaasMachine,
+		OmniMachine:    params.OmniMachine,
 		Cluster:        params.Cluster,
 		ClusterScope:   params.ClusterScope,
 		patchHelper:    helper,
@@ -98,15 +98,15 @@ func (m *MachineScope) PatchObject() error {
 	}
 	// Always update the readyCondition by summarizing the state of other conditions.
 	// A step counter is added to represent progress during the provisioning process (instead we are hiding it during the deletion process).
-	conditions.SetSummary(m.MaasMachine,
+	conditions.SetSummary(m.OmniMachine,
 		conditions.WithConditions(applicableConditions...),
-		conditions.WithStepCounterIf(m.MaasMachine.ObjectMeta.DeletionTimestamp.IsZero()),
+		conditions.WithStepCounterIf(m.OmniMachine.ObjectMeta.DeletionTimestamp.IsZero()),
 	)
 
 	// Patch the object, ignoring conflicts on the conditions owned by this controller.
 	return m.patchHelper.Patch(
 		context.TODO(),
-		m.MaasMachine,
+		m.OmniMachine,
 		patch.WithOwnedConditions{Conditions: []clusterv1.ConditionType{
 			clusterv1.ReadyCondition,
 			infrav1beta1.MachineDeployedCondition,
@@ -121,32 +121,32 @@ func (m *MachineScope) Close() error {
 
 // SetAddresses sets the MAAS Machine address status.
 func (m *MachineScope) SetAddresses(addrs []clusterv1.MachineAddress) {
-	m.MaasMachine.Status.Addresses = addrs
+	m.OmniMachine.Status.Addresses = addrs
 }
 
-// SetReady sets the MaasMachine Ready Status
+// SetReady sets the OmniMachine Ready Status
 func (m *MachineScope) SetReady() {
-	m.MaasMachine.Status.Ready = true
+	m.OmniMachine.Status.Ready = true
 }
 
-// IsReady gets MaasMachine Ready Status
+// IsReady gets OmniMachine Ready Status
 func (m *MachineScope) IsReady() bool {
-	return m.MaasMachine.Status.Ready
+	return m.OmniMachine.Status.Ready
 }
 
-// SetNotReady sets the MaasMachine Ready Status to false
+// SetNotReady sets the OmniMachine Ready Status to false
 func (m *MachineScope) SetNotReady() {
-	m.MaasMachine.Status.Ready = false
+	m.OmniMachine.Status.Ready = false
 }
 
-// SetFailureMessage sets the MaasMachine status failure message.
+// SetFailureMessage sets the OmniMachine status failure message.
 func (m *MachineScope) SetFailureMessage(v error) {
-	m.MaasMachine.Status.FailureMessage = pointer.StringPtr(v.Error())
+	m.OmniMachine.Status.FailureMessage = pointer.StringPtr(v.Error())
 }
 
-// SetFailureReason sets the MaasMachine status failure reason.
+// SetFailureReason sets the OmniMachine status failure reason.
 func (m *MachineScope) SetFailureReason(v capierrors.MachineStatusError) {
-	m.MaasMachine.Status.FailureReason = &v
+	m.OmniMachine.Status.FailureReason = &v
 }
 
 // IsControlPlane returns true if the machine is a control plane.
@@ -162,7 +162,7 @@ func (m *MachineScope) Role() string {
 	return "node"
 }
 
-// GetInstanceID returns the MaasMachine instance id by parsing Spec.ProviderID.
+// GetInstanceID returns the OmniMachine instance id by parsing Spec.ProviderID.
 func (m *MachineScope) GetInstanceID() *string {
 	parsed, err := infrautil.NewProviderID(m.GetProviderID())
 	if err != nil {
@@ -172,58 +172,58 @@ func (m *MachineScope) GetInstanceID() *string {
 	return pointer.StringPtr(parsed.ID())
 }
 
-// GetProviderID returns the MaasMachine providerID from the spec.
+// GetProviderID returns the OmniMachine providerID from the spec.
 func (m *MachineScope) GetProviderID() string {
-	if m.MaasMachine.Spec.ProviderID != nil {
-		return *m.MaasMachine.Spec.ProviderID
+	if m.OmniMachine.Spec.ProviderID != nil {
+		return *m.OmniMachine.Spec.ProviderID
 	}
 	return ""
 }
 
-// SetProviderID sets the MaasMachine providerID in spec.
+// SetProviderID sets the OmniMachine providerID in spec.
 func (m *MachineScope) SetProviderID(systemID, availabilityZone string) {
 	providerID := fmt.Sprintf("omni:///%s/%s", availabilityZone, systemID)
-	m.MaasMachine.Spec.ProviderID = pointer.StringPtr(providerID)
+	m.OmniMachine.Spec.ProviderID = pointer.StringPtr(providerID)
 }
 
-// SetFailureDomain sets the MaasMachine systemID in spec.
+// SetFailureDomain sets the OmniMachine systemID in spec.
 func (m *MachineScope) SetFailureDomain(availabilityZone string) {
-	m.MaasMachine.Spec.FailureDomain = pointer.StringPtr(availabilityZone)
+	m.OmniMachine.Spec.FailureDomain = pointer.StringPtr(availabilityZone)
 }
 
-// SetInstanceID sets the MaasMachine systemID in spec.
+// SetInstanceID sets the OmniMachine systemID in spec.
 func (m *MachineScope) SetSystemID(systemID string) {
-	m.MaasMachine.Spec.SystemID = pointer.StringPtr(systemID)
+	m.OmniMachine.Spec.SystemID = pointer.StringPtr(systemID)
 }
 
 func (m *MachineScope) GetSystemID() string {
-	return *m.MaasMachine.Spec.SystemID
+	return *m.OmniMachine.Spec.SystemID
 }
 
-// GetMachineState returns the MaasMachine instance state from the status.
+// GetMachineState returns the OmniMachine instance state from the status.
 func (m *MachineScope) GetMachineState() *infrav1beta1.MachineState {
-	return m.MaasMachine.Status.MachineState
+	return m.OmniMachine.Status.MachineState
 }
 
-// SetMachineState sets the MaasMachine status instance state.
+// SetMachineState sets the OmniMachine status instance state.
 func (m *MachineScope) SetMachineState(v infrav1beta1.MachineState) {
-	m.MaasMachine.Status.MachineState = &v
+	m.OmniMachine.Status.MachineState = &v
 }
 func (m *MachineScope) SetPowered(powered bool) {
-	m.MaasMachine.Status.MachinePowered = powered
+	m.OmniMachine.Status.MachinePowered = powered
 }
 
 // GetMachineHostname retrns the hostname
 func (m *MachineScope) GetMachineHostname() string {
-	if m.MaasMachine.Status.Hostname != nil {
-		return *m.MaasMachine.Status.Hostname
+	if m.OmniMachine.Status.Hostname != nil {
+		return *m.OmniMachine.Status.Hostname
 	}
 	return ""
 }
 
 // SetMachineHostname sets the hostname
 func (m *MachineScope) SetMachineHostname(hostname string) {
-	m.MaasMachine.Status.Hostname = &hostname
+	m.OmniMachine.Status.Hostname = &hostname
 }
 
 func (m *MachineScope) MachineIsRunning() bool {
@@ -252,7 +252,7 @@ func (m *MachineScope) GetRawBootstrapData() ([]byte, error) {
 	secret := &corev1.Secret{}
 	key := types.NamespacedName{Namespace: namespace, Name: *m.Machine.Spec.Bootstrap.DataSecretName}
 	if err := m.client.Get(context.TODO(), key, secret); err != nil {
-		return nil, errors.Wrapf(err, "failed to retrieve bootstrap data secret for MaasMachine %s/%s", namespace, m.Machine.Name)
+		return nil, errors.Wrapf(err, "failed to retrieve bootstrap data secret for OmniMachine %s/%s", namespace, m.Machine.Name)
 	}
 
 	value, ok := secret.Data["value"]

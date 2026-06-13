@@ -62,13 +62,13 @@ func setup() {
 	if err != nil {
 		panic(err)
 	}
-	if err := (&MaasCluster{}).SetupWebhookWithManager(testEnv); err != nil {
+	if err := (&OmniCluster{}).SetupWebhookWithManager(testEnv); err != nil {
 		panic(fmt.Sprintf("Unable to setup MAASCluster webhook: %v", err))
 	}
-	if err := (&MaasMachine{}).SetupWebhookWithManager(testEnv); err != nil {
+	if err := (&OmniMachine{}).SetupWebhookWithManager(testEnv); err != nil {
 		panic(fmt.Sprintf("Unable to setup MAASMachine webhook: %v", err))
 	}
-	if err := (&MaasMachineTemplate{}).SetupWebhookWithManager(testEnv); err != nil {
+	if err := (&OmniMachineTemplate{}).SetupWebhookWithManager(testEnv); err != nil {
 		panic(fmt.Sprintf("Unable to setup MAASMachineTemplate webhook: %v", err))
 	}
 

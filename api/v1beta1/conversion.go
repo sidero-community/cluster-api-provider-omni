@@ -16,14 +16,14 @@ limitations under the License.
 
 package v1beta1
 
-func (*MaasCluster) Hub() {}
+func (*OmniCluster) Hub() {}
 
-func (*MaasClusterList) Hub() {}
+func (*OmniClusterList) Hub() {}
 
-func (*MaasMachine) Hub() {}
+func (*OmniMachine) Hub() {}
 
-func (*MaasMachineList) Hub() {}
+func (*OmniMachineList) Hub() {}
 
-func (*MaasMachineTemplate) Hub() {}
+func (*OmniMachineTemplate) Hub() {}
 
-func (*MaasMachineTemplateList) Hub() {}
+func (*OmniMachineTemplateList) Hub() {}

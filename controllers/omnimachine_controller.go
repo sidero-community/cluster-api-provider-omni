@@ -30,7 +30,7 @@ import (
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/client-go/tools/record"
 	clusterv1 "sigs.k8s.io/cluster-api/api/v1beta1"
-	"sigs.k8s.io/cluster-api/controllers/remote"
+	"sigs.k8s.io/cluster-api/controllers/clustercache"
 	capierrors "sigs.k8s.io/cluster-api/errors"
 	"sigs.k8s.io/cluster-api/util"
 	"sigs.k8s.io/cluster-api/util/annotations"
@@ -52,13 +52,13 @@ import (
 
 var ErrRequeueDNS = errors.New("need to requeue DNS")
 
-// MaasMachineReconciler reconciles a MaasMachine object
-type MaasMachineReconciler struct {
+// OmniMachineReconciler reconciles a OmniMachine object
+type OmniMachineReconciler struct {
 	client.Client
 	Log      logr.Logger
 	Scheme   *runtime.Scheme
 	Recorder record.EventRecorder
-	Tracker  *remote.ClusterCacheTracker
+	Tracker  clustercache.ClusterCache
 }
 
 //+kubebuilder:rbac:groups=infrastructure.cluster.x-k8s.io,resources=omnimachines,verbs=get;list;watch;create;update;patch;delete
@@ -67,11 +67,11 @@ type MaasMachineReconciler struct {
 // +kubebuilder:rbac:groups="",resources=secrets,verbs=get;list;watch
 // +kubebuilder:rbac:groups="",resources=events,verbs=get;list;watch;create;update;patch
 
-func (r *MaasMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, rerr error) {
+func (r *OmniMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request) (_ ctrl.Result, rerr error) {
 	log := r.Log.WithValues("omnimachine", req.Name)
 
-	// Fetch the MaasMachine instance.
-	omniMachine := &infrav1beta1.MaasMachine{}
+	// Fetch the OmniMachine instance.
+	omniMachine := &infrav1beta1.OmniMachine{}
 	err := r.Get(ctx, req.NamespacedName, omniMachine)
 	if err != nil {
 		if apierrors.IsNotFound(err) {
@@ -98,21 +98,21 @@ func (r *MaasMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	}
 
 	if annotations.IsPaused(cluster, omniMachine) {
-		log.Info("MaasMachine or linked Cluster is marked as paused. Won't reconcile")
+		log.Info("OmniMachine or linked Cluster is marked as paused. Won't reconcile")
 		return ctrl.Result{}, nil
 	}
 
 	log = log.WithValues("cluster", cluster.Name)
 
 	// Get Infra cluster
-	omniCluster := &infrav1beta1.MaasCluster{}
+	omniCluster := &infrav1beta1.OmniCluster{}
 	infraClusterName := client.ObjectKey{
 		Namespace: omniMachine.Namespace,
 		Name:      cluster.Spec.InfrastructureRef.Name,
 	}
 
 	if err := r.Client.Get(ctx, infraClusterName, omniCluster); err != nil {
-		log.Info("MaasCluster is not available yet")
+		log.Info("OmniCluster is not available yet")
 		return ctrl.Result{}, nil
 	}
 
@@ -121,7 +121,7 @@ func (r *MaasMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 		Client:         r.Client,
 		Logger:         log,
 		Cluster:        cluster,
-		MaasCluster:    omniCluster,
+		OmniCluster:    omniCluster,
 		Tracker:        r.Tracker,
 		ControllerName: "omnimachine",
 	})
@@ -137,14 +137,14 @@ func (r *MaasMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 		Cluster:      cluster,
 		ClusterScope: clusterScope,
 		Machine:      machine,
-		MaasMachine:  omniMachine,
+		OmniMachine:  omniMachine,
 	})
 	if err != nil {
 		log.Error(err, "failed to create scope")
 		return ctrl.Result{}, err
 	}
 
-	// Always close the scope when exiting this function so we can persist any MaasMachine changes.
+	// Always close the scope when exiting this function so we can persist any OmniMachine changes.
 	defer func() {
 		if err := machineScope.Close(); err != nil && rerr == nil {
 			rerr = err
@@ -160,10 +160,10 @@ func (r *MaasMachineReconciler) Reconcile(ctx context.Context, req ctrl.Request)
 	return r.reconcileNormal(ctx, machineScope, clusterScope)
 }
 
-func (r *MaasMachineReconciler) reconcileDelete(_ context.Context, machineScope *scope.MachineScope, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
-	machineScope.Info("Reconciling MaasMachine delete")
+func (r *OmniMachineReconciler) reconcileDelete(_ context.Context, machineScope *scope.MachineScope, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
+	machineScope.Info("Reconciling OmniMachine delete")
 
-	omniMachine := machineScope.MaasMachine
+	omniMachine := machineScope.OmniMachine
 
 	machineSvc := omnimachine.NewService(machineScope)
 
@@ -196,8 +196,8 @@ func (r *MaasMachineReconciler) reconcileDelete(_ context.Context, machineScope 
 		return ctrl.Result{}, err
 	}
 
-	conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, clusterv1.DeletedReason, clusterv1.ConditionSeverityInfo, "")
-	r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeNormal, "SuccessfulRelease", "Released instance %q", m.ID)
+	conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, clusterv1.DeletedReason, clusterv1.ConditionSeverityInfo, "")
+	r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeNormal, "SuccessfulRelease", "Released instance %q", m.ID)
 
 	// Machine is deleted so remove the finalizer.
 	controllerutil.RemoveFinalizer(omniMachine, infrav1beta1.MachineFinalizer)
@@ -210,7 +210,7 @@ func (r *MaasMachineReconciler) reconcileDelete(_ context.Context, machineScope 
 }
 
 // findInstance queries the EC2 apis and retrieves the instance if it exists, returns nil otherwise.
-func (r *MaasMachineReconciler) findMachine(machineScope *scope.MachineScope, machineSvc *omnimachine.Service) (*infrav1beta1.Machine, error) {
+func (r *OmniMachineReconciler) findMachine(machineScope *scope.MachineScope, machineSvc *omnimachine.Service) (*infrav1beta1.Machine, error) {
 
 	id := machineScope.GetInstanceID()
 	if id == nil || *id == "" {
@@ -226,10 +226,10 @@ func (r *MaasMachineReconciler) findMachine(machineScope *scope.MachineScope, ma
 	return m, nil
 }
 
-func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope *scope.MachineScope, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
-	machineScope.Info("Reconciling MaasMachine")
+func (r *OmniMachineReconciler) reconcileNormal(_ context.Context, machineScope *scope.MachineScope, clusterScope *scope.ClusterScope) (ctrl.Result, error) {
+	machineScope.Info("Reconciling OmniMachine")
 
-	omniMachine := machineScope.MaasMachine
+	omniMachine := machineScope.OmniMachine
 
 	// Add finalizer first if not exist to avoid the race condition between init and delete
 	if !controllerutil.ContainsFinalizer(omniMachine, infrav1beta1.MachineFinalizer) {
@@ -239,14 +239,14 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 
 	if !machineScope.Cluster.Status.InfrastructureReady {
 		machineScope.Info("Cluster infrastructure is not ready yet")
-		conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.WaitingForClusterInfrastructureReason, clusterv1.ConditionSeverityInfo, "")
+		conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.WaitingForClusterInfrastructureReason, clusterv1.ConditionSeverityInfo, "")
 		return ctrl.Result{}, nil
 	}
 
 	// Make sure bootstrap data is available and populated.
 	if machineScope.Machine.Spec.Bootstrap.DataSecretName == nil {
 		machineScope.Info("Bootstrap data secret reference is not yet available")
-		conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.WaitingForBootstrapDataReason, clusterv1.ConditionSeverityInfo, "")
+		conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.WaitingForBootstrapDataReason, clusterv1.ConditionSeverityInfo, "")
 		return ctrl.Result{}, nil
 	}
 
@@ -256,7 +256,7 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 	m, err := r.findMachine(machineScope, machineSvc)
 	if err != nil {
 		machineScope.Error(err, "unable to find m")
-		conditions.MarkUnknown(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineNotFoundReason, err.Error())
+		conditions.MarkUnknown(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineNotFoundReason, err.Error())
 		return ctrl.Result{}, err
 	}
 
@@ -265,8 +265,8 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 	// if there used to be a m
 	if m == nil || !(m.State == infrav1beta1.MachineStateDeployed || m.State == infrav1beta1.MachineStateDeploying) {
 		// Avoid a flickering condition between Started and Failed if there's a persistent failure with createInstance
-		if conditions.GetReason(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition) != infrav1beta1.MachineDeployFailedReason {
-			conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineDeployStartedReason, clusterv1.ConditionSeverityInfo, "")
+		if conditions.GetReason(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition) != infrav1beta1.MachineDeployFailedReason {
+			conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineDeployStartedReason, clusterv1.ConditionSeverityInfo, "")
 			if patchErr := machineScope.PatchObject(); patchErr != nil {
 				machineScope.Error(patchErr, "failed to patch conditions")
 				return ctrl.Result{}, patchErr
@@ -275,7 +275,7 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 		m, err = r.deployMachine(machineScope, machineSvc)
 		if err != nil {
 			machineScope.Error(err, "unable to create m")
-			conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineDeployFailedReason, clusterv1.ConditionSeverityError, err.Error())
+			conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineDeployFailedReason, clusterv1.ConditionSeverityError, err.Error())
 			return ctrl.Result{}, err
 		}
 	}
@@ -291,7 +291,7 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 	machineScope.SetMachineState(m.State)
 	machineScope.SetPowered(m.Powered)
 
-	// Proceed to reconcile the MaasMachine state.
+	// Proceed to reconcile the OmniMachine state.
 	if existingMachineState == nil || *existingMachineState != m.State {
 		machineScope.Info("Omni m state changed", "old-state", existingMachineState)
 	}
@@ -299,11 +299,11 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 	switch s := m.State; {
 	case s == infrav1beta1.MachineStateReady, s == infrav1beta1.MachineStateDiskErasing, s == infrav1beta1.MachineStateReleasing, s == infrav1beta1.MachineStateNew:
 		machineScope.SetNotReady()
-		machineScope.Info("Unexpected Maas m termination")
-		r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeWarning, "MachineUnexpectedTermination", "Unexpected Maas m termination")
-		conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineTerminatedReason, clusterv1.ConditionSeverityError, "")
+		machineScope.Info("Unexpected Omni m termination")
+		r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeWarning, "MachineUnexpectedTermination", "Unexpected Omni m termination")
+		conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineTerminatedReason, clusterv1.ConditionSeverityError, "")
 		machineScope.SetFailureReason(capierrors.UpdateMachineError)
-		machineScope.SetFailureMessage(errors.Errorf("Maas machine state %q is unexpected", m.State))
+		machineScope.SetFailureMessage(errors.Errorf("Omni machine state %q is unexpected", m.State))
 	case machineScope.MachineIsInKnownState() && !m.Powered:
 		if *machineScope.GetMachineState() == infrav1beta1.MachineStateDeployed {
 			machineScope.Info("Deployed machine is powered off trying power on")
@@ -316,20 +316,20 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 
 		machineScope.SetNotReady()
 		machineScope.Info("Machine is powered off!")
-		conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachinePoweredOffReason, clusterv1.ConditionSeverityWarning, "")
+		conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachinePoweredOffReason, clusterv1.ConditionSeverityWarning, "")
 	case s == infrav1beta1.MachineStateDeploying, s == infrav1beta1.MachineStateAllocated:
 		machineScope.SetNotReady()
-		conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineDeployingReason, clusterv1.ConditionSeverityWarning, "")
+		conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, infrav1beta1.MachineDeployingReason, clusterv1.ConditionSeverityWarning, "")
 	case s == infrav1beta1.MachineStateDeployed:
 		machineScope.SetReady()
-		conditions.MarkTrue(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition)
+		conditions.MarkTrue(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition)
 	default:
 		machineScope.SetNotReady()
 		machineScope.Info("Omni m state is undefined", "state", m.State)
-		r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeWarning, "MachineUnhandledState", "Omni m state is undefined")
+		r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeWarning, "MachineUnhandledState", "Omni m state is undefined")
 		machineScope.SetFailureReason(capierrors.UpdateMachineError)
 		machineScope.SetFailureMessage(errors.Errorf("Omni m state %q is undefined", m.State))
-		conditions.MarkUnknown(machineScope.MaasMachine, infrav1beta1.MachineDeployedCondition, "", "")
+		conditions.MarkUnknown(machineScope.OmniMachine, infrav1beta1.MachineDeployedCondition, "", "")
 	}
 
 	// tasks that can take place during all known instance states
@@ -360,7 +360,7 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 	} else {
 		if err := machineScope.SetNodeProviderID(); err != nil {
 			machineScope.Error(err, "Unable to set Node hostname")
-			r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeWarning, "NodeProviderUpdateFailed", "Unable to set the node provider update")
+			r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeWarning, "NodeProviderUpdateFailed", "Unable to set the node provider update")
 			return ctrl.Result{RequeueAfter: 30 * time.Second}, nil
 		}
 	}
@@ -368,7 +368,7 @@ func (r *MaasMachineReconciler) reconcileNormal(_ context.Context, machineScope 
 	return ctrl.Result{}, nil
 }
 
-func (r *MaasMachineReconciler) deployMachine(machineScope *scope.MachineScope, machineSvc *omnimachine.Service) (*infrav1beta1.Machine, error) {
+func (r *OmniMachineReconciler) deployMachine(machineScope *scope.MachineScope, machineSvc *omnimachine.Service) (*infrav1beta1.Machine, error) {
 	machineScope.Info("Deploying on Omni machine")
 
 	userDataB64, userDataErr := r.resolveUserData(machineScope)
@@ -378,16 +378,16 @@ func (r *MaasMachineReconciler) deployMachine(machineScope *scope.MachineScope, 
 
 	m, err := machineSvc.DeployMachine(userDataB64)
 	if err != nil {
-		return nil, errors.Wrapf(err, "failed to deploy MaasMachine instance")
+		return nil, errors.Wrapf(err, "failed to deploy OmniMachine instance")
 	}
 
 	return m, nil
 }
 
-func (r *MaasMachineReconciler) resolveUserData(machineScope *scope.MachineScope) (string, error) {
+func (r *OmniMachineReconciler) resolveUserData(machineScope *scope.MachineScope) (string, error) {
 	userData, err := machineScope.GetRawBootstrapData()
 	if err != nil {
-		r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeWarning, "FailedGetBootstrapData", err.Error())
+		r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeWarning, "FailedGetBootstrapData", err.Error())
 		return "", err
 	}
 
@@ -395,7 +395,7 @@ func (r *MaasMachineReconciler) resolveUserData(machineScope *scope.MachineScope
 	return base64.StdEncoding.EncodeToString(userData), nil
 }
 
-func (r *MaasMachineReconciler) reconcileDNSAttachment(machineScope *scope.MachineScope, clusterScope *scope.ClusterScope, m *infrav1beta1.Machine) error {
+func (r *OmniMachineReconciler) reconcileDNSAttachment(machineScope *scope.MachineScope, clusterScope *scope.ClusterScope, m *infrav1beta1.Machine) error {
 	if !machineScope.IsControlPlane() {
 		return nil
 	}
@@ -404,19 +404,19 @@ func (r *MaasMachineReconciler) reconcileDNSAttachment(machineScope *scope.Machi
 
 	// In order to prevent sending request to a "not-ready" control plane machines, it is required to remove the machine
 	// from the DNS as soon as the machine gets deleted or when the machine is in a not running state.
-	if !machineScope.MaasMachine.DeletionTimestamp.IsZero() || !machineScope.MachineIsRunning() {
+	if !machineScope.OmniMachine.DeletionTimestamp.IsZero() || !machineScope.MachineIsRunning() {
 		registered, err := dnssvc.MachineIsRegisteredWithAPIServerDNS(m)
 		if err != nil {
-			//r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeWarning, "FailedDetachControlPlaneDNS",
+			//r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeWarning, "FailedDetachControlPlaneDNS",
 			//	"Failed to deregister control plane instance %q from DNS: failed to determine registration status: %v", m.ID, err)
 			return errors.Wrapf(err, "machine %q - error determining registration status", m.ID)
 		}
 
-		machineScope.MaasMachine.Status.DNSAttached = registered
+		machineScope.OmniMachine.Status.DNSAttached = registered
 
 		if registered {
 			// Wait for Cluster to delete this guy
-			conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.DNSAttachedCondition, infrav1beta1.DNSDetachPending, clusterv1.ConditionSeverityWarning, "")
+			conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.DNSAttachedCondition, infrav1beta1.DNSDetachPending, clusterv1.ConditionSeverityWarning, "")
 			machineScope.Info("machine waiting for cluster to de-register DNS")
 			return ErrRequeueDNS
 		}
@@ -427,47 +427,47 @@ func (r *MaasMachineReconciler) reconcileDNSAttachment(machineScope *scope.Machi
 
 	registered, err := dnssvc.MachineIsRegisteredWithAPIServerDNS(m)
 	if err != nil {
-		//r.Recorder.Eventf(machineScope.MaasMachine, corev1.EventTypeWarning, "FailedAttachControlPlaneELB",
+		//r.Recorder.Eventf(machineScope.OmniMachine, corev1.EventTypeWarning, "FailedAttachControlPlaneELB",
 		//	"Failed to register control plane instance %q with load balancer: failed to determine registration status: %v", i.ID, err)
 		return errors.Wrapf(err, "normal machine %q - error determining registration status", m.ID)
 	}
 
-	machineScope.MaasMachine.Status.DNSAttached = registered
+	machineScope.OmniMachine.Status.DNSAttached = registered
 
 	if !registered {
-		conditions.MarkFalse(machineScope.MaasMachine, infrav1beta1.DNSAttachedCondition, infrav1beta1.DNSAttachPending, clusterv1.ConditionSeverityWarning, "")
+		conditions.MarkFalse(machineScope.OmniMachine, infrav1beta1.DNSAttachedCondition, infrav1beta1.DNSAttachPending, clusterv1.ConditionSeverityWarning, "")
 		// Wait for Cluster to add me
 		machineScope.Info("machine waiting for cluster to register DNS")
 		return ErrRequeueDNS
 	}
 
-	conditions.MarkTrue(machineScope.MaasMachine, infrav1beta1.DNSAttachedCondition)
+	conditions.MarkTrue(machineScope.OmniMachine, infrav1beta1.DNSAttachedCondition)
 
 	// Already registered - nothing more to do
 	return nil
 }
 
 // SetupWithManager will add watches for this controller
-func (r *MaasMachineReconciler) SetupWithManager(_ context.Context, mgr ctrl.Manager, options controller.Options) error {
-	clusterToMaasMachines, err := util.ClusterToTypedObjectsMapper(mgr.GetClient(), &infrav1beta1.MaasMachineList{}, mgr.GetScheme())
+func (r *OmniMachineReconciler) SetupWithManager(_ context.Context, mgr ctrl.Manager, options controller.Options) error {
+	clusterToOmniMachines, err := util.ClusterToTypedObjectsMapper(mgr.GetClient(), &infrav1beta1.OmniMachineList{}, mgr.GetScheme())
 	if err != nil {
 		return err
 	}
 
 	err = ctrl.NewControllerManagedBy(mgr).
-		For(&infrav1beta1.MaasMachine{}).
+		For(&infrav1beta1.OmniMachine{}).
 		WithOptions(options).
 		Watches(
 			&clusterv1.Machine{},
-			handler.EnqueueRequestsFromMapFunc(util.MachineToInfrastructureMapFunc(infrav1beta1.GroupVersion.WithKind("MaasMachine"))),
+			handler.EnqueueRequestsFromMapFunc(util.MachineToInfrastructureMapFunc(infrav1beta1.GroupVersion.WithKind("OmniMachine"))),
 		).
 		Watches(
-			&infrav1beta1.MaasCluster{},
-			handler.EnqueueRequestsFromMapFunc(r.MaasClusterToMaasMachines),
+			&infrav1beta1.OmniCluster{},
+			handler.EnqueueRequestsFromMapFunc(r.OmniClusterToOmniMachines),
 		).
 		Watches(
 			&clusterv1.Cluster{},
-			handler.EnqueueRequestsFromMapFunc(clusterToMaasMachines),
+			handler.EnqueueRequestsFromMapFunc(clusterToOmniMachines),
 		).
 		WithEventFilter(predicates.ResourceNotPaused(mgr.GetScheme(), r.Log)).
 		Complete(r)
@@ -479,13 +479,13 @@ func (r *MaasMachineReconciler) SetupWithManager(_ context.Context, mgr ctrl.Man
 	return err
 }
 
-// MaasClusterToMaasMachines is a handler.ToRequestsFunc to be used to enqeue
-// requests for reconciliation of MaasMachines.
-func (r *MaasMachineReconciler) MaasClusterToMaasMachines(_ context.Context, o client.Object) []ctrl.Request {
+// OmniClusterToOmniMachines is a handler.ToRequestsFunc to be used to enqeue
+// requests for reconciliation of OmniMachines.
+func (r *OmniMachineReconciler) OmniClusterToOmniMachines(_ context.Context, o client.Object) []ctrl.Request {
 	var result []ctrl.Request
-	c, ok := o.(*infrav1beta1.MaasCluster)
+	c, ok := o.(*infrav1beta1.OmniCluster)
 	if !ok {
-		panic(fmt.Sprintf("Expected a MaasCluster but got a %T", o))
+		panic(fmt.Sprintf("Expected a OmniCluster but got a %T", o))
 	}
 
 	cluster, err := util.GetOwnerCluster(context.TODO(), r.Client, c.ObjectMeta)

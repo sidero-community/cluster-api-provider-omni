@@ -31,7 +31,7 @@ import (
 // log is for logging in this package.
 var omniclusterlog = logf.Log.WithName("omnicluster-resource")
 
-func (r *MaasCluster) SetupWebhookWithManager(mgr ctrl.Manager) error {
+func (r *OmniCluster) SetupWebhookWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewWebhookManagedBy(mgr).
 		For(r).
 		Complete()
@@ -41,27 +41,27 @@ func (r *MaasCluster) SetupWebhookWithManager(mgr ctrl.Manager) error {
 //+kubebuilder:webhook:verbs=create;update,path=/validate-infrastructure-cluster-x-k8s-io-v1beta1-omnicluster,mutating=false,failurePolicy=fail,groups=infrastructure.cluster.x-k8s.io,resources=omniclusters,versions=v1beta1,name=vomnicluster.kb.io,sideEffects=None,admissionReviewVersions=v1beta1;v1
 
 var (
-	_ webhook.Defaulter = &MaasCluster{}
-	_ webhook.Validator = &MaasCluster{}
+	_ webhook.Defaulter = &OmniCluster{}
+	_ webhook.Validator = &OmniCluster{}
 )
 
 // Default implements webhook.Defaulter so a webhook will be registered for the type
-func (r *MaasCluster) Default() {
+func (r *OmniCluster) Default() {
 	omniclusterlog.Info("default", "name", r.Name)
 }
 
 // ValidateCreate implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasCluster) ValidateCreate() (admission.Warnings, error) {
+func (r *OmniCluster) ValidateCreate() (admission.Warnings, error) {
 	omniclusterlog.Info("validate create", "name", r.Name)
 	return nil, nil
 }
 
 // ValidateUpdate implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasCluster) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
+func (r *OmniCluster) ValidateUpdate(old runtime.Object) (admission.Warnings, error) {
 	omniclusterlog.Info("validate update", "name", r.Name)
-	oldC, ok := old.(*MaasCluster)
+	oldC, ok := old.(*OmniCluster)
 	if !ok {
-		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected a MaasCluster but got a %T", old))
+		return nil, apierrors.NewBadRequest(fmt.Sprintf("expected a OmniCluster but got a %T", old))
 	}
 
 	if r.Spec.DNSDomain != oldC.Spec.DNSDomain {
@@ -71,7 +71,7 @@ func (r *MaasCluster) ValidateUpdate(old runtime.Object) (admission.Warnings, er
 }
 
 // ValidateDelete implements webhook.Validator so a webhook will be registered for the type
-func (r *MaasCluster) ValidateDelete() (admission.Warnings, error) {
+func (r *OmniCluster) ValidateDelete() (admission.Warnings, error) {
 	omniclusterlog.Info("validate delete", "name", r.Name)
 	return nil, nil
 }

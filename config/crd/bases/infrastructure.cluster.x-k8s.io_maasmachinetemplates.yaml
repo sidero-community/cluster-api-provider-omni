@@ -10,8 +10,8 @@ spec:
   names:
     categories:
     - cluster-api
-    kind: MaasMachineTemplate
-    listKind: MaasMachineTemplateList
+    kind: OmniMachineTemplate
+    listKind: OmniMachineTemplateList
     plural: omnimachinetemplates
     singular: omnimachinetemplate
   scope: Namespaced
@@ -19,7 +19,7 @@ spec:
   - name: v1beta1
     schema:
       openAPIV3Schema:
-        description: MaasMachineTemplate is the Schema for the omnimachinetemplates API
+        description: OmniMachineTemplate is the Schema for the omnimachinetemplates API
         properties:
           apiVersion:
             description: |-
@@ -39,10 +39,10 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasMachineTemplateSpec defines the desired state of MaasMachineTemplate
+            description: OmniMachineTemplateSpec defines the desired state of OmniMachineTemplate
             properties:
               template:
-                description: MaasMachineTemplateResource describes the data needed to create a MaasMachine from a template
+                description: OmniMachineTemplateResource describes the data needed to create a OmniMachine from a template
                 properties:
                   spec:
                     description: Spec is the specification of the desired behavior of the machine.

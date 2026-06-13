@@ -10,8 +10,8 @@ spec:
   names:
     categories:
     - cluster-api
-    kind: MaasCluster
-    listKind: MaasClusterList
+    kind: OmniCluster
+    listKind: OmniClusterList
     plural: omniclusters
     singular: omnicluster
   scope: Namespaced
@@ -19,7 +19,7 @@ spec:
   - name: v1beta1
     schema:
       openAPIV3Schema:
-        description: MaasCluster is the Schema for the omniclusters API
+        description: OmniCluster is the Schema for the omniclusters API
         properties:
           apiVersion:
             description: |-
@@ -39,7 +39,7 @@ spec:
           metadata:
             type: object
           spec:
-            description: MaasClusterSpec defines the desired state of MaasCluster
+            description: OmniClusterSpec defines the desired state of OmniCluster
             properties:
               controlPlaneEndpoint:
                 description: ControlPlaneEndpoint represents the endpoint used to communicate with the control plane.
@@ -69,10 +69,10 @@ spec:
             - dnsDomain
             type: object
           status:
-            description: MaasClusterStatus defines the observed state of MaasCluster
+            description: OmniClusterStatus defines the observed state of OmniCluster
             properties:
               conditions:
-                description: Conditions defines current service state of the MaasCluster.
+                description: Conditions defines current service state of the OmniCluster.
                 items:
                   description: Condition defines an observation of a Cluster API resource operational state.
                   properties:
